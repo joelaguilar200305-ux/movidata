@@ -64,10 +64,15 @@ class ReportService:
                     self.export_csv(table, f"{result.kind}_{key}.csv", index=False)
                 )
             if metrics:
-                table = pd.DataFrame(
-                    {"metric": list(metrics.keys()), "value": list(metrics.values())}
-                )
-                paths.append(
+                 table = pd.DataFrame(
+                    {
+                        "metric": list(metrics.keys()),
+                        # El tipo object evita que los enteros se vuelvan decimales
+                        "value": pd.Series(list(metrics.values()), dtype="object"),
+                    }
+                 )
+            
+                 paths.append(
                     self.export_csv(table, f"{result.kind}_summary.csv", index=False)
                 )
             json_path = os.path.join(self.folder, f"{result.kind}.json")

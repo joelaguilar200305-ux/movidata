@@ -23,6 +23,8 @@ class Viaje:
         fare: float,
         payment_method: str,
         weather: str,
+        user_type: str | None = None,
+        district: str | None = None,
     ) -> None:
         self._trip_id = trip_id                      # Identificador único del viaje (VJE...)
         self._card_id = card_id                      # Tarjeta que realizó el viaje (TRJ...)
@@ -38,6 +40,8 @@ class Viaje:
         self._fare = fare                            # Tarifa pagada en balboas (PAB)
         self._payment_method = payment_method        # Medio de pago
         self._weather = weather                      # Clima estimado del viaje
+        self._user_type = user_type                  # Tipo de usuario (opcional)
+        self._district = district                    # Distrito del viaje (opcional)
 
     @property
     def trip_id(self) -> str:
@@ -94,13 +98,24 @@ class Viaje:
     @property
     def weather(self) -> str:
         return self._weather
-    
+
+    @property
+    def user_type(self) -> str | None:
+        return self._user_type
+
+    @property
+    def district(self) -> str | None:
+        return self._district
+
     @classmethod
     def desde_documento(cls, documento: dict) -> "Viaje":
         """Crea un Viaje a partir de un documento de MongoDB."""
         fecha = documento["boarding_datetime"]
         if not isinstance(fecha, datetime):
             fecha = datetime.fromisoformat(str(fecha))
+        # El tipo de usuario y el distrito pueden no venir en el documento
+        user_type = documento.get("user_type")
+        district = documento.get("district")
         return cls(
             trip_id=str(documento["trip_id"]),
             card_id=str(documento["card_id"]),
@@ -116,5 +131,7 @@ class Viaje:
             fare=float(documento["fare"]),
             payment_method=str(documento["payment_method"]),
             weather=str(documento["weather"]),
+            user_type=str(user_type) if user_type is not None else None,
+            district=str(district) if district is not None else None,
         )
-    
+        
