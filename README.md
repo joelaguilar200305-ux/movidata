@@ -12,25 +12,34 @@ MoviData Panamá es un proyecto universitario de Big Data orientado al análisis
 
 Desarrollar una solución de análisis de datos para estudiar los patrones de movilidad urbana del transporte público de Panamá utilizando Python, MongoDB Atlas y patrones de diseño de software.
 
+## Flujo general de la solución
+
+```text
+CSV  ->  MongoDB Atlas  ->  Python (Repository + Strategy)  ->  exports/ (CSV y JSON)  ->  Power BI
+```
+
+Power BI no se conecta a MongoDB. Lee los archivos CSV y JSON que genera Python en la carpeta `exports/`.
+
 ## Tecnologías utilizadas
 
-- Python 3.12 o superior
+- Python 3.14
 - MongoDB Atlas
 - PyMongo
 - Pandas
 - NumPy
 - python-dotenv
-- Git y GitHub
+- Power BI Desktop
+- Git, GitHub y Jira
 - Visual Studio Code
 
 ## Requisitos
 
-- Python 3.12 o superior
+- Python 3.14 (versión con la que se desarrolló y probó el proyecto)
 - Acceso autorizado a MongoDB Atlas
 - Git
 - Visual Studio Code
 - Conexión a Internet
-- Dependencias incluidas en requirements.txt
+- Dependencias incluidas en `requirements.txt`
 
 ## Instalación
 
@@ -90,7 +99,7 @@ La URI debe reemplazarse por la conexión real proporcionada por MongoDB Atlas.
 
 ## Generación del dataset
 
-El proyecto contempla un dataset sintético de 2,000,000 de registros de viajes del transporte público de Panamá.
+El proyecto contempla un dataset sintético de 2,000,000 de registros de viajes del transporte público de Panamá. Por el límite de almacenamiento del clúster gratuito de Atlas (512 MB), en la base de datos se cargaron y verificaron **1,000,000** de registros.
 
 El archivo generado se almacena en:
 
@@ -103,6 +112,7 @@ El CSV contiene información sobre:
 - Distrito.
 - Ruta.
 - Fecha y hora.
+- Tipo de usuario y tarifa.
 - Otros atributos de movilidad.
 
 El archivo CSV no debe publicarse en GitHub debido a su tamaño.
@@ -117,75 +127,148 @@ La arquitectura utiliza separación por capas y patrones de diseño para organiz
 movidata/
 |
 |-- config/
-|   |-- __init__.py
-|   |-- conexion_mongo.py
+|   |-- conexion_mongo.py          Conexión centralizada (Singleton)
 |
 |-- domain/
-|   |-- __init__.py
-|   |-- viaje.py
+|   |-- viaje.py                   Entidad Viaje
+|   |-- exceptions.py              Jerarquía de excepciones del proyecto
 |
 |-- repositories/
-|   |-- __init__.py
-|   |-- i_viaje_repository.py
-|   |-- mongo_viaje_repository.py
+|   |-- i_viaje_repository.py      Interfaz del Repository
+|   |-- mongo_viaje_repository.py  Implementación con MongoDB
 |
 |-- analysis/
-|-- services/
-|-- utils/
-|-- scripts/
-|-- tests/
-|-- docs/
-|-- data/
-|-- exports/
+|   |-- analysis_result.py         Resultado de un análisis
+|   |-- i_analysis_strategy.py     Interfaz Strategy
+|   |-- strategy_factory.py        Factory Method de estrategias
+|   |-- demand_analysis.py         Demanda por hora y día
+|   |-- profiles_analysis.py       Perfiles por modo, usuario y distrito
+|   |-- revenue_analysis.py        Recaudación
+|   |-- routes_analysis.py         Rutas, orígenes y destinos
 |
-|-- carga_mongo.py
-|-- .env
+|-- services/
+|   |-- report_service.py          Carga de viajes y exportación de resultados
+|
+|-- utils/
+|   |-- logging_config.py          Configuración del registro de eventos
+|
+|-- scripts/
+|   |-- export_reports.py          Genera los archivos de exports/
+|
+|-- tests/                         Pruebas del proyecto
+|-- docs/                          Documentación técnica
+|-- data/                          Dataset (no se sube a GitHub)
+|-- exports/                       Resultados para Power BI (no se sube a GitHub)
+|
+|-- carga_mongo.py                 Carga progresiva del CSV a Atlas
+|-- .env                           Credenciales (no se sube a GitHub)
 |-- .gitignore
 |-- requirements.txt
 |-- README.md
 ```
 
-Los demás componentes de análisis, servicios e ingesta se desarrollan de acuerdo con las responsabilidades asignadas a cada integrante del equipo.
-
 ### Patrón Repository
 
 El acceso a los datos se organiza mediante una interfaz y una implementación concreta.
 
-**Interfaz:**
+**Interfaz:** `repositories/i_viaje_repository.py` (clase `IViajeRepository`)
 
-`repositories/i_viaje_repository.py`
-
-Clase:
-
-`IViajeRepository`
-
-**Implementación MongoDB:**
-
-`repositories/mongo_viaje_repository.py`
-
-Clase:
-
-`MongoViajeRepository`
+**Implementación MongoDB:** `repositories/mongo_viaje_repository.py` (clase `MongoViajeRepository`)
 
 El patrón Repository permite separar la lógica de acceso a datos del resto de la aplicación.
 
 ### Métodos del Repository
-
-Se implementaron los siguientes métodos:
 
 - `buscar_por_id()`
 - `buscar_por_filtro()`
 - `contar_documentos()`
 - `agregar()`
 - `buscar_con_proyeccion()`
+- `obtener_pagina()`: lee los viajes por páginas, usado para procesar 1,000,000 de viajes sin saturar la memoria.
 
 También se dispone del método `cerrar()` para administrar el cierre de la conexión.
+
+### Patrón Strategy
+
+Cada análisis es una estrategia que implementa `IAnalysisStrategy`, recibe la lista de viajes y devuelve un `AnalysisResult`.
+
+| Estrategia | Tipo | Qué calcula |
+| --- | --- | --- |
+| `DemandAnalysisStrategy` | `demand` | Viajes por hora y por día, hora y día pico, horas pico y matriz hora por día |
+| `ProfilesAnalysisStrategy` | `profiles` | Viajes y porcentaje por modo, tipo de usuario y distrito |
+| `RoutesAnalysisStrategy` | `routes` | Rutas, orígenes y destinos con más viajes |
+| `RevenueAnalysisStrategy` | `revenue` | Recaudación y tarifa promedio por modo, día, tipo de usuario y ruta |
+
+### Patrón Factory Method
+
+`StrategyFactory` crea la estrategia a partir de su nombre. Para agregar un análisis nuevo basta con crear la estrategia y registrarla en la fábrica.
+
+```python
+from analysis.strategy_factory import StrategyFactory
+
+strategy = StrategyFactory.create("demand")
+resultado = strategy.analyze(viajes)
+```
+
+Si el tipo no existe, la fábrica lanza un error del proyecto.
 
 ### Conexión centralizada
 
 La clase `MongoConnection`, ubicada en `config/conexion_mongo.py`, administra la conexión con MongoDB Atlas y obtiene los parámetros desde el archivo `.env`.
 
 El objetivo es evitar que los repositorios mantengan nombres fijos de base de datos, colección o credenciales.
+
+### Manejo de errores
+
+Las excepciones del proyecto parten de `AppError` y se dividen en `DataLoadError`, `RepositoryError` y `AnalysisError`. Cuando una capa captura un error de otra, lo relanza con `raise ... from error` para conservar la causa original.
+
+### Registro de eventos
+
+Los módulos obtienen su registro con `get_logger` (`utils/logging_config.py`). Las líneas `INFO` que se ven al ejecutar los análisis y las pruebas son normales.
+
+## Exportación de resultados para Power BI
+
+El servicio `ReportService` carga los viajes por páginas desde el Repository, ejecuta los análisis y guarda los resultados como CSV y JSON en `exports/`.
+
+### Ejecutar la exportación
+
+Con el entorno virtual activo y el archivo `.env` configurado:
+
+```powershell
+python -m scripts.export_reports
+```
+
+La exportación de 1,000,000 de viajes tarda unos minutos y genera 22 archivos. La carpeta `exports/` no se sube a GitHub: los archivos se entregan al equipo de Power BI en un zip.
+
+### Archivos generados
+
+| Archivo | Columnas | Contenido |
+| --- | --- | --- |
+| `demand_trips_by_hour.csv` | key, value | Viajes por hora (key = hora) |
+| `demand_trips_by_day.csv` | key, value | Viajes por día de la semana |
+| `demand_peak_hours.csv` | hour, trips | Horas pico (al menos 1.5 veces el promedio por hora) |
+| `demand_hour_day_matrix.csv` | day_of_week, hour, trips | Viajes por día y hora (mapa de calor) |
+| `demand_summary.csv` | metric, value | Hora y día pico |
+| `profiles_by_mode.csv` | transport_mode, trips, share_percent | Viajes por modo |
+| `profiles_by_user_type.csv` | user_type, trips, share_percent | Viajes por tipo de usuario |
+| `profiles_by_district.csv` | district, trips, share_percent | Viajes por distrito |
+| `profiles_summary.csv` | metric, value | Total de viajes |
+| `routes_top_routes.csv` | transport_mode, route_line, trips, share_percent | Rutas con más viajes |
+| `routes_top_origins.csv` | transport_mode, origin, trips | Orígenes con más viajes |
+| `routes_top_destinations.csv` | transport_mode, destination, trips | Destinos con más viajes |
+| `routes_summary.csv` | metric, value | Total de viajes |
+| `revenue_by_mode.csv` | transport_mode, trips, revenue, average_fare | Recaudación por modo |
+| `revenue_by_day.csv` | day_of_week, trips, revenue, average_fare | Recaudación por día |
+| `revenue_by_user_type.csv` | user_type, trips, revenue, average_fare | Recaudación por tipo de usuario |
+| `revenue_by_route.csv` | transport_mode, route_line, trips, revenue, average_fare | Recaudación por ruta |
+| `revenue_summary.csv` | metric, value | Total de viajes, recaudación y tarifa promedio |
+| `demand.json`, `profiles.json`, `routes.json`, `revenue.json` | | Resultado completo de cada análisis |
+
+### Notas para el dashboard
+
+- Los días de la semana vienen en inglés (Monday a Sunday) y deben ordenarse en Power BI.
+- Los archivos con columnas `key, value` son diccionarios; `key` es la hora o el día según el archivo.
+- Las tarifas ya incluyen los descuentos de estudiantes y jubilados.
 
 ## Flujo de procesamiento de datos
 
@@ -199,8 +282,8 @@ El proyecto contempla las siguientes etapas:
 6. Control de duplicados mediante `trip_id`.
 7. Verificación de documentos almacenados.
 8. Consultas mediante el patrón Repository.
-9. Análisis de movilidad urbana.
-10. Preparación de resultados para visualización.
+9. Análisis de movilidad urbana mediante estrategias.
+10. Exportación de resultados a `exports/` para la visualización en Power BI.
 
 ## Base de datos
 
@@ -213,6 +296,8 @@ El proyecto contempla las siguientes etapas:
 **Identificador de viaje:** trip_id
 
 **Documentos cargados y verificados:** 1,000,000
+
+Los campos se almacenan como texto; la entidad `Viaje` convierte la hora, la tarifa, la distancia y la duración a sus tipos numéricos.
 
 ### Índices existentes
 
@@ -256,8 +341,6 @@ Se completó y verificó la carga de:
 
 Las cargas anteriores de 200,000, 250,000 y 500,000 documentos corresponden a etapas del proceso.
 
-La carga acumulada verificada alcanzó 1,000,000 de documentos.
-
 Actualmente no se realizarán nuevas cargas masivas debido al almacenamiento disponible en el clúster gratuito.
 
 ## Consultas y agregaciones
@@ -297,6 +380,19 @@ Resultados obtenidos sobre 1,000,000 de documentos:
 | Metrobus   |         550,533 |
 | Metro      |         449,467 |
 | Total      |       1,000,000 |
+
+### Distribución por tipo de usuario
+
+| Tipo de usuario | Viajes | Porcentaje |
+| --------------- | -----: | ---------: |
+| Regular         | 682,717 |      68.27 |
+| Estudiante      | 198,404 |      19.84 |
+| Jubilado        |  88,794 |       8.88 |
+| Turista         |  30,085 |       3.01 |
+
+### Horas pico
+
+Las horas pico son las 7, 8, 17 y 18, con cerca de 172,000 viajes cada una.
 
 ### Distritos con mayor cantidad de viajes
 
@@ -395,51 +491,83 @@ Estos valores corresponden a una medición del clúster y pueden cambiar.
 
 ## Pruebas del proyecto
 
-Las pruebas del Repository y de las consultas se encuentran en la carpeta `tests/`.
+Las pruebas se encuentran en la carpeta `tests/` y se ejecutan desde la raíz del proyecto, con el entorno virtual activo. Las que consultan datos reales necesitan la conexión a MongoDB Atlas configurada.
 
-### Prueba del Repository
+### Pruebas de la capa de datos
 
 ```powershell
 python -m tests.probar_repository
 ```
 
-### Prueba de consultas avanzadas
-
 ```powershell
 python -m tests.probar_consultas_avanzadas
 ```
-
-### Prueba de proyección
 
 ```powershell
 python -m tests.probar_proyeccion
 ```
 
-### Validación de documentos
-
 ```powershell
 python -m tests.validar_documentos
 ```
-
-### Validación de calidad
 
 ```powershell
 python -m tests.validar_calidad_datos
 ```
 
-### Análisis de rendimiento
-
 ```powershell
 python -m tests.analizar_rendimiento
 ```
-
-### Comparación de índices
 
 ```powershell
 python -m tests.comparar_rendimiento_indices
 ```
 
-Estas pruebas deben ejecutarse desde la raíz del proyecto, con el entorno virtual activo y la conexión a MongoDB Atlas correctamente configurada.
+### Pruebas de las estrategias y los servicios
+
+Estas pruebas no necesitan conexión a Atlas.
+
+```powershell
+python -m tests.check_viaje
+```
+
+```powershell
+python -m tests.check_strategy_factory
+```
+
+```powershell
+python -m tests.check_demand_analysis
+```
+
+```powershell
+python -m tests.check_profiles_analysis
+```
+
+```powershell
+python -m tests.check_routes_analysis
+```
+
+```powershell
+python -m tests.check_routes_destinations
+```
+
+```powershell
+python -m tests.check_revenue_analysis
+```
+
+```powershell
+python -m tests.check_report_service
+```
+
+### Otras pruebas
+
+La carpeta `tests/` también incluye pruebas de la carga de datos y de las historias de usuario anteriores, que se ejecutan igual con `python -m tests.<nombre>`:
+
+- `test_data_loader`: carga de datos.
+- `probar_hu07`, `probar_hu07_conversion` y `probar_hu07_errores`: conversión y errores de la entidad de viajes (HU-07).
+- `probar_hu08` y `probar_hu08_validaciones`: validaciones (HU-08).
+- `probar_consultas_hu10` y `probar_consultas_hu11`: consultas de las historias HU-10 y HU-11.
+- `analizar_rendimiento_conteos`: rendimiento de los conteos.
 
 Después de cualquier modificación de arquitectura deben ejecutarse nuevamente para comprobar la compatibilidad de los componentes.
 
@@ -452,26 +580,30 @@ Los principales documentos de arquitectura y optimización son:
 
 Estos archivos documentan el patrón Repository, las consultas, las validaciones y las decisiones técnicas.
 
+Otros documentos de la carpeta `docs/`:
+
+- `docs/data-dictionary.md`: diccionario de datos.
+- `docs/eda.md` y `docs/eda_tablas.md`: análisis exploratorio de los datos, con sus gráficas (`eda_viajes_por_hora.png` y `eda_tarifa_por_tipo_usuario.png`).
+- `docs/class-diagram.png`: diagrama de clases.
+- `docs/evidencia-countdocuments.png`: evidencia del conteo de documentos en Atlas.
+
 ## Control de versiones
 
-El proyecto utiliza Git y GitHub.
+El proyecto utiliza Git y GitHub para el código, y Jira para el seguimiento de las historias de usuario.
 
 ### Repositorio
 
 https://github.com/joelaguilar200305-ux/movidata
 
-### Ramas
+### Flujo de trabajo
 
 - `main`: rama principal.
 - `develop`: rama de integración del equipo.
-- `feature/movidata-conexion-atlas`: rama utilizada para implementar la conexión y la carga inicial.
-- `feature/movidata-optimizacion-consultas`: rama de optimización y correcciones del Repository.
-
-### Integraciones
-
-El Pull Request #5 fue aprobado e integrado a `develop`.
-
-El Pull Request #6 contiene las optimizaciones y las correcciones pendientes de revisión e integración.
+- Cada historia de usuario se desarrolla en su propia rama `feature/...`, creada desde `develop`.
+- Todo cambio llega a `develop` mediante un Pull Request.
+- El título del Pull Request lleva la clave de Jira, por ejemplo `SCRUM-34 Exportaciones adicionales para el dashboard`.
+- Cada Pull Request necesita 4 aprobaciones antes de integrarse; el autor no puede aprobar el suyo.
+- La integración se hace con "Create a merge commit".
 
 ### Buenas prácticas
 
@@ -480,7 +612,7 @@ El Pull Request #6 contiene las optimizaciones y las correcciones pendientes de 
 - Solicitar revisión mediante Pull Requests.
 - No modificar directamente `develop` sin coordinación.
 - No publicar contraseñas ni credenciales.
-- Mantener `.env` y datasets grandes fuera de GitHub.
+- Mantener `.env`, `exports/` y los datasets grandes fuera de GitHub.
 
 ## Integrantes y roles
 
@@ -494,30 +626,22 @@ El Pull Request #6 contiene las optimizaciones y las correcciones pendientes de 
 
 ## Estado actual del proyecto
 
-Se completó la carga y verificación de 1,000,000 de documentos en MongoDB Atlas.
-
-Se desarrollaron y probaron el patrón Repository, las consultas con filtros, las agregaciones, la validación de datos y el análisis de rendimiento.
-
-También se implementaron consultas con proyección de campos y se inició la adecuación de la arquitectura a la estructura de carpetas definida por el profesor.
-
-Las correcciones de arquitectura deben validarse nuevamente antes de integrarse a `develop`.
+- Carga y verificación de 1,000,000 de documentos en MongoDB Atlas.
+- Patrón Repository con consultas, agregaciones, validación de datos y análisis de rendimiento.
+- Entidad `Viaje`, jerarquía de excepciones y registro de eventos.
+- Estrategias de demanda, perfiles, rutas y recaudación, creadas desde `StrategyFactory`.
+- Servicio de reportes y exportación de 22 archivos para Power BI.
 
 ## Actividades pendientes
 
-- Finalizar las correcciones solicitadas por el líder técnico.
-- Comprobar la conexión centralizada desde el Repository.
-- Ejecutar nuevamente las pruebas después de los cambios.
-- Actualizar las referencias de clases y módulos.
-- Revisar que no existan archivos antiguos innecesarios.
-- Verificar la protección de credenciales.
-- Publicar los commits de corrección.
-- Obtener la aprobación del Pull Request #6.
-- Integrar los cambios autorizados a `develop`.
+- Pruebas unitarias formales de los componentes (HU-15).
+- Dashboard de Power BI con los archivos de `exports/`.
+- Documentación técnica final y manual de usuario (HU-16).
+- Unificar los nombres de clases y métodos en inglés y actualizar este documento.
+- Preparar la demostración y la sustentación.
 
 ## Conclusión
 
-MoviData Panamá dispone de una base de datos de movilidad urbana con 1,000,000 de documentos cargados y verificados en MongoDB Atlas.
-
-Se implementaron componentes para el acceso estructurado a datos, consultas avanzadas, validación de calidad y evaluación del rendimiento.
+MoviData Panamá dispone de una base de datos de movilidad urbana con 1,000,000 de documentos cargados y verificados en MongoDB Atlas, de componentes para el acceso estructurado a datos y para el análisis con patrones de diseño, y de una exportación de resultados lista para el dashboard de Power BI.
 
 El proyecto continúa su desarrollo siguiendo la arquitectura establecida por el profesor y las responsabilidades asignadas a cada integrante.
