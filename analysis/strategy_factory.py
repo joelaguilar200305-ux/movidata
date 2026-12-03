@@ -2,7 +2,9 @@ from analysis.demand_analysis import DemandAnalysisStrategy
 from analysis.i_analysis_strategy import IAnalysisStrategy
 from analysis.revenue_analysis import RevenueAnalysisStrategy
 from analysis.routes_analysis import RoutesAnalysisStrategy
+from analysis.profiles_analysis import ProfilesAnalysisStrategy
 from domain.exceptions import AnalysisError
+
 
 
 class StrategyFactory:
@@ -11,6 +13,7 @@ class StrategyFactory:
     # Registro: nombre del tipo -> clase de la estrategia
     _registry: dict[str, type[IAnalysisStrategy]] = {
         "demand": DemandAnalysisStrategy,
+        "profiles": ProfilesAnalysisStrategy,
         "revenue": RevenueAnalysisStrategy,
         "routes": RoutesAnalysisStrategy,
     }
