@@ -2,7 +2,7 @@ from repositories.mongo_viaje_repository import MongoViajeRepository
 from services.report_service import ReportService
 
 # Análisis que se exportan para alimentar el dashboard de Power BI
-KINDS = ("demand", "routes")
+KINDS = ("demand", "routes", "revenue")
 
 # Se leen todos los viajes cargados en Atlas
 MAX_TRIPS = 1000000
