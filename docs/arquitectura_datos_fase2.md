@@ -20,15 +20,15 @@ para consultar y analizar viajes de movilidad urbana.
 
 Componentes principales:
 
-- domain/viaje.py
-- repositories/i_viaje_repository.py
+- domain/trip.py
+- repositories/i_trip_repository.py
 - repositories/.py
 
-El modelo Viaje representa los datos del dominio.
+El modelo Trip representa los datos del dominio.
 
-IViajeRepository define la interfaz de lectura.
+ITripRepository define la interfaz de lectura.
 
-    MongoViajeRepository implementa las consultas
+    MongoTripRepository implementa las consultas
 
 contra MongoDB Atlas.
 

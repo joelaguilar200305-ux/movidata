@@ -22,13 +22,13 @@ a MongoDB de la lógica de aplicación.
 
 Componentes:
 
-- domain/viaje.py
-- repositories/i_viaje_repository.py
+- domain/trip.py
+- repositories/i_trip_repository.py
 - repositories/.py
 
 ### 4. Optimización mediante proyección
 
-Se implementó buscar_con_proyeccion() para recuperar
+Se implementó find_with_projection() para recuperar
 únicamente los campos necesarios.
 
 Prueba:
