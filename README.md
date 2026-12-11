@@ -160,6 +160,7 @@ movidata/
 |-- data/                          Dataset (no se sube a GitHub)
 |-- exports/                       Resultados para Power BI (no se sube a GitHub)
 |
+|-- MOVIDATA.pbix                  Dashboard de Power BI
 |-- load_to_mongo.py                 Carga progresiva del CSV a Atlas
 |-- .env                           Credenciales (no se sube a GitHub)
 |-- .gitignore
@@ -493,6 +494,24 @@ Estos valores corresponden a una medición del clúster y pueden cambiar.
 
 Las pruebas se encuentran en la carpeta `tests/` y se ejecutan desde la raíz del proyecto, con el entorno virtual activo. Las que consultan datos reales necesitan la conexión a MongoDB Atlas configurada.
 
+### Pruebas automáticas con pytest
+
+El proyecto tiene 29 pruebas automáticas, que no necesitan MongoDB ni internet:
+
+| Archivo | Pruebas | Qué verifica |
+| --- | ---: | --- |
+| `tests/test_strategies.py` | 9 | Estrategias de demanda, perfiles y rutas, creadas con `StrategyFactory` |
+| `tests/test_repository.py` | 17 | Métodos del repositorio con una colección falsa en memoria |
+| `tests/test_data_loader.py` | 3 | Lectura y conversión de los datos del CSV |
+
+Para ejecutarlas, con el entorno virtual activo:
+
+```powershell
+python -m pytest -q
+```
+
+Resultado esperado: `29 passed`.
+
 ### Pruebas de la capa de datos
 
 ```powershell
@@ -580,6 +599,8 @@ Los principales documentos de arquitectura y optimización son:
 
 Estos archivos documentan el patrón Repository, las consultas, las validaciones y las decisiones técnicas.
 
+La documentación completa (arquitectura, patrones y SOLID, análisis, excepciones y logging, dashboard y manual de usuario) está en la wiki del repositorio: https://github.com/joelaguilar200305-ux/movidata/wiki
+
 Otros documentos de la carpeta `docs/`:
 
 - `docs/data-dictionary.md`: diccionario de datos.
@@ -628,17 +649,22 @@ https://github.com/joelaguilar200305-ux/movidata
 
 - Carga y verificación de 1,000,000 de documentos en MongoDB Atlas.
 - Patrón Repository con consultas, agregaciones, validación de datos y análisis de rendimiento.
-- Entidad `Trip`, jerarquía de excepciones y registro de eventos.
+- Entidades `Trip` y `Card`, jerarquía de excepciones y registro de eventos.
 - Estrategias de demanda, perfiles, rutas y recaudación, creadas desde `StrategyFactory`.
 - Servicio de reportes y exportación de 22 archivos para Power BI.
+- Dashboard interactivo en Power BI (`MOVIDATA.pbix`).
+- 29 pruebas automáticas con pytest (HU-15).
+- Código con identificadores en inglés y comentarios en español.
+- Documentación técnica y manual de usuario en la wiki del repositorio.
 
-## Actividades pendientes
+## Trabajo futuro
 
-- Pruebas unitarias formales de los componentes (HU-15).
-- Dashboard de Power BI con los archivos de `exports/`.
-- Documentación técnica final y manual de usuario (HU-16).
-- Unificar los nombres de clases y métodos en inglés y actualizar este documento.
-- Preparar la demostración y la sustentación.
+- Análisis de duración, distancia y velocidad comercial por modo y ruta.
+- Análisis de perfil y frecuencia de uso por tarjeta, y del efecto del clima en la demanda.
+- Pares origen-destino más frecuentes.
+- Patrón de diseño adicional (por ejemplo, Adapter para la escritura de resultados) y una clase exportadora separada de `ReportService`.
+- Pruebas pytest para `RevenueAnalysisStrategy`, `StrategyFactory` y `ReportService`.
+- Índices adicionales en MongoDB, si se amplía el almacenamiento del clúster.
 
 ## Conclusión
 
