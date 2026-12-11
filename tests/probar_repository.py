@@ -1,17 +1,17 @@
 
-from repositories.mongo_viaje_repository import 	MongoViajeRepository
+from repositories.mongo_trip_repository import 	MongoTripRepository
 
 
 def main():
     repositorio = None
 
     try:
-        repositorio = 	MongoViajeRepository()
+        repositorio = 	MongoTripRepository()
 
         print("=== PRUEBAS REPOSITORY MOVIDATA ===")
 
         print("\n1. Consultar 5 viajes")
-        viajes = repositorio.buscar_por_filtro({}, limite=5)
+        viajes = repositorio.find_by_filter({}, limite=5)
 
         for viaje in viajes:
             print(
@@ -20,13 +20,13 @@ def main():
             )
 
         print("\n2. Contar viajes de Metrobus")
-        total = repositorio.contar_documentos(
+        total = repositorio.count_documents(
             {"transport_mode": "Metrobus"}
         )
         print("Total Metrobus:", total)
 
         print("\n3. Agrupar viajes por transporte")
-        resultados = repositorio.agregar([
+        resultados = repositorio.aggregate([
             {
                 "$group": {
                     "_id": "$transport_mode",
@@ -53,7 +53,7 @@ def main():
 
     finally:
         if repositorio is not None:
-            repositorio.cerrar()
+            repositorio.close()
 
 
 if __name__ == "__main__":

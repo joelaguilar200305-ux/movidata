@@ -1,16 +1,16 @@
 
-from repositories.mongo_viaje_repository import 	MongoViajeRepository
+from repositories.mongo_trip_repository import 	MongoTripRepository
 
 
 def main():
     repositorio = None
 
     try:
-        repositorio = 	MongoViajeRepository()
+        repositorio = 	MongoTripRepository()
 
         print("=== PRUEBA DE PROYECCION MOVIDATA ===")
 
-        viajes = repositorio.buscar_con_proyeccion(
+        viajes = repositorio.find_with_projection(
             {"district": "San Miguelito"},
             ["trip_id", "district"],
             limite=5
@@ -38,7 +38,7 @@ def main():
 
     finally:
         if repositorio is not None:
-            repositorio.cerrar()
+            repositorio.close()
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@ import os
 from types import SimpleNamespace
 from unittest.mock import Mock, patch
 
-from repositories.mongo_viaje_repository import MongoViajeRepository
+from repositories.mongo_trip_repository import MongoTripRepository
 
 
 def probar_guardado_simulado():
@@ -11,7 +11,7 @@ def probar_guardado_simulado():
     print("\n=== PRUEBA DE INSERCION SIMULADA ===")
 
     # Crear Repository sin conexion real
-    repositorio = object.__new__(MongoViajeRepository)
+    repositorio = object.__new__(MongoTripRepository)
     repositorio.coleccion = Mock()
 
     registros = [
@@ -26,7 +26,7 @@ def probar_guardado_simulado():
         {"MOVIDATA_HABILITAR_ESCRITURA": "false"}
     ):
         try:
-            repositorio.guardar_lote(registros)
+            repositorio.save_batch(registros)
             raise AssertionError(
                 "La escritura no fue bloqueada"
             )
@@ -44,7 +44,7 @@ def probar_guardado_simulado():
         os.environ,
         {"MOVIDATA_HABILITAR_ESCRITURA": "true"}
     ):
-        resultado = repositorio.guardar_lote(registros)
+        resultado = repositorio.save_batch(registros)
 
     operaciones = (
         repositorio.coleccion.bulk_write.call_args.args[0]
@@ -65,16 +65,16 @@ def probar_paginacion():
 
     print("\n=== PRUEBA DE PAGINACION REAL ===")
 
-    repositorio = MongoViajeRepository()
+    repositorio = MongoTripRepository()
 
     try:
-        pagina1 = repositorio.obtener_pagina(limite=5)
+        pagina1 = repositorio.get_page(limite=5)
 
         assert len(pagina1) == 5
 
         ultimo_id = pagina1[-1].trip_id
 
-        pagina2 = repositorio.obtener_pagina(
+        pagina2 = repositorio.get_page(
             limite=5,
             despues_de=ultimo_id
         )
@@ -96,7 +96,7 @@ def probar_paginacion():
 
         print("\nPAGINACION VALIDADA CORRECTAMENTE")
 
-        total = repositorio.contar_documentos()
+        total = repositorio.count_documents()
 
         print("\nDocumentos en MongoDB:", total)
 
@@ -107,7 +107,7 @@ def probar_paginacion():
         print("MILLON DE DOCUMENTOS VERIFICADO")
 
     finally:
-        repositorio.cerrar()
+        repositorio.close()
 
 
 def main():

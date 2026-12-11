@@ -2,31 +2,31 @@
 from abc import ABC, abstractmethod
 from typing import Any, Optional
 
-from domain.viaje import Viaje
+from domain.trip import Trip
 
 
-class IViajeRepository(ABC):
+class ITripRepository(ABC):
 
     # 1. BUSCAR VIAJE POR ID
     @abstractmethod
-    def buscar_por_id(
+    def find_by_id(
         self,
         trip_id: str
-    ) -> Optional[Viaje]:
+    ) -> Optional[Trip]:
         pass
 
     # 2. BUSCAR VIAJES POR FILTROS
     @abstractmethod
-    def buscar_por_filtro(
+    def find_by_filter(
         self,
         filtros: dict[str, Any],
         limite: int = 100
-    ) -> list[Viaje]:
+    ) -> list[Trip]:
         pass
 
     # 3. CONTAR DOCUMENTOS
     @abstractmethod
-    def contar_documentos(
+    def count_documents(
         self,
         filtros: Optional[dict[str, Any]] = None
     ) -> int:
@@ -34,7 +34,7 @@ class IViajeRepository(ABC):
 
     # 4. EJECUTAR AGREGACIONES
     @abstractmethod
-    def agregar(
+    def aggregate(
         self,
         pipeline: list[dict[str, Any]]
     ) -> list[dict[str, Any]]:
@@ -42,7 +42,7 @@ class IViajeRepository(ABC):
 
     # 5. BUSCAR CON PROYECCION
     @abstractmethod
-    def buscar_con_proyeccion(
+    def find_with_projection(
         self,
         filtros: dict[str, Any],
         campos: list[str],
@@ -52,29 +52,29 @@ class IViajeRepository(ABC):
 
     # 6. HU-07: INSERTAR VIAJES POR LOTES
     @abstractmethod
-    def guardar_lote(
+    def save_batch(
         self,
-        registros: list[dict[str, Any] | Viaje]
+        registros: list[dict[str, Any] | Trip]
     ) -> dict[str, int]:
         pass
 
     # 7. HU-07: CONSULTAR VIAJES POR PAGINAS
     @abstractmethod
-    def obtener_pagina(
+    def get_page(
         self,
         limite: int = 100,
         despues_de: Optional[str] = None
-    ) -> list[Viaje]:
+    ) -> list[Trip]:
         pass
 
     # 8. HU-08: FILTRAR VIAJES POR MODO, RUTA, DIA Y HORA
     @abstractmethod
-    def filtrar_viajes(
+    def filter_trips(
         self,
         modo: Optional[str] = None,
         ruta: Optional[str] = None,
         fecha: Optional[str] = None,
         hora: Optional[int] = None,
         limite: int = 100
-    ) -> list[Viaje]:
+    ) -> list[Trip]:
         pass

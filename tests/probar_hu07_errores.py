@@ -5,7 +5,7 @@ from unittest.mock import Mock, patch
 from pymongo.errors import PyMongoError
 
 from domain.exceptions import RepositoryError
-from repositories.mongo_viaje_repository import MongoViajeRepository
+from repositories.mongo_trip_repository import MongoTripRepository
 
 
 def comprobar_error(nombre, operacion):
@@ -28,7 +28,7 @@ def main():
     print("=== PRUEBAS DE EXCEPCIONES HU-07 ===")
 
     # Repository simulado, sin conexion a Atlas
-    repositorio = object.__new__(MongoViajeRepository)
+    repositorio = object.__new__(MongoTripRepository)
 
     # 1. SIMULAR ERROR DE BUSQUEDA
     repositorio.coleccion = Mock()
@@ -38,7 +38,7 @@ def main():
 
     comprobar_error(
         "Busqueda por ID",
-        lambda: repositorio.buscar_por_id("PRUEBA001")
+        lambda: repositorio.find_by_id("PRUEBA001")
     )
 
     # 2. SIMULAR ERROR DE PAGINACION
@@ -49,7 +49,7 @@ def main():
 
     comprobar_error(
         "Paginacion",
-        lambda: repositorio.obtener_pagina(limite=5)
+        lambda: repositorio.get_page(limite=5)
     )
 
     # 3. VERIFICAR BLOQUEO DE ESCRITURA
@@ -60,7 +60,7 @@ def main():
         {"MOVIDATA_HABILITAR_ESCRITURA": "false"}
     ):
         try:
-            repositorio.guardar_lote([
+            repositorio.save_batch([
                 {"trip_id": "PRUEBA001"}
             ])
 
@@ -86,7 +86,7 @@ def main():
     ):
         comprobar_error(
             "Insercion por lotes",
-            lambda: repositorio.guardar_lote([
+            lambda: repositorio.save_batch([
                 {"trip_id": "PRUEBA001"}
             ])
         )

@@ -1,7 +1,7 @@
 
 from unittest.mock import patch
 
-from repositories.mongo_viaje_repository import MongoViajeRepository
+from repositories.mongo_trip_repository import MongoTripRepository
 
 
 def main():
@@ -9,7 +9,7 @@ def main():
     print("=== VALIDACIONES HU-08 MOVIDATA ===")
 
     # Repository simulado sin conexion a Atlas
-    repositorio = object.__new__(MongoViajeRepository)
+    repositorio = object.__new__(MongoTripRepository)
 
     casos_invalidos = [
         {},
@@ -26,11 +26,11 @@ def main():
     for parametros in casos_invalidos:
 
         with patch.object(
-            repositorio, "buscar_por_filtro"
+            repositorio, "find_by_filter"
         ) as buscar:
 
             try:
-                repositorio.filtrar_viajes(**parametros)
+                repositorio.filter_trips(**parametros)
 
             except ValueError:
                 print("RECHAZADO CORRECTAMENTE:", parametros)
@@ -46,11 +46,11 @@ def main():
 
     with patch.object(
         repositorio,
-        "buscar_por_filtro",
+        "find_by_filter",
         return_value=[]
     ) as buscar:
 
-        repositorio.filtrar_viajes(
+        repositorio.filter_trips(
             modo="Metrobus",
             ruta="Ruta de prueba",
             fecha="2026-11-15",

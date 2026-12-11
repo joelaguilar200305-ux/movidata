@@ -13,7 +13,7 @@ class FakeRepository:
     def __init__(self, trips):
         self._trips = trips
 
-    def obtener_pagina(self, limite, despues_de=None):
+    def get_page(self, limite, despues_de=None):
         pending = [t for t in self._trips if despues_de is None or t.trip_id > despues_de]
         return pending[:limite]
 
@@ -26,6 +26,7 @@ def build_trips(total):
             transport_mode="Metro" if i % 2 == 0 else "Metrobus",
             route_line="Linea 1" if i % 2 == 0 else "Ruta 5",
             origin="Albrook" if i % 3 == 0 else "Gran Estacion",
+            destination="5 de Mayo" if i % 2 == 0 else "Corredor Sur",
             hour=8,
             day_of_week="Lunes",
         )

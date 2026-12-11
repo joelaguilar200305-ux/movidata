@@ -28,7 +28,7 @@ class ReportService:
         last_id = None
         while len(trips) < max_trips:
             limit = min(PAGE_SIZE, max_trips - len(trips))
-            page = self.repository.obtener_pagina(limit, last_id)
+            page = self.repository.get_page(limit, last_id)
             if not page:
                 break
             trips.extend(page)

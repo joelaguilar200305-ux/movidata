@@ -1,4 +1,4 @@
-class Tarjeta:
+class Card:
     """Entidad que representa la tarjeta (usuario) del transporte público.
 
     Solo guarda datos: no contiene lógica de base de datos.

@@ -7,17 +7,17 @@ from typing import Any, Optional
 from pymongo import UpdateOne
 from pymongo.errors import PyMongoError
 
-from config.conexion_mongo import MongoConnection
-from domain.viaje import Viaje
+from config.mongo_connection import MongoConnection
+from domain.trip import Trip
 from domain.exceptions import RepositoryError
-from repositories.i_viaje_repository import IViajeRepository
+from repositories.i_trip_repository import ITripRepository
 from utils.logging_config import get_logger
 
 
 logger = get_logger(__name__)
 
 
-class MongoViajeRepository(IViajeRepository):
+class MongoTripRepository(ITripRepository):
 
     # 1. CONEXION CENTRALIZADA A MONGODB ATLAS
     def __init__(self):
@@ -30,24 +30,24 @@ class MongoViajeRepository(IViajeRepository):
             raise RepositoryError("No se pudo conectar con MongoDB") from error
 
     # 2. BUSCAR VIAJE POR ID
-    def buscar_por_id(self, trip_id: str) -> Optional[Viaje]:
+    def find_by_id(self, trip_id: str) -> Optional[Trip]:
         try:
             documento = self.coleccion.find_one(
                 {"trip_id": trip_id},
                 {"_id": 0},
                 max_time_ms=15000
             )
-            return None if documento is None else Viaje.desde_documento(documento)
+            return None if documento is None else Trip.from_document(documento)
         except PyMongoError as error:
             logger.exception("Error al buscar viaje por identificador")
             raise RepositoryError("No se pudo buscar el viaje") from error
 
     # 3. BUSCAR VIAJES UTILIZANDO FILTROS
-    def buscar_por_filtro(
+    def find_by_filter(
         self,
         filtros: dict[str, Any],
         limite: int = 100
-    ) -> list[Viaje]:
+    ) -> list[Trip]:
         if isinstance(limite, bool) or not isinstance(limite, int) or not 1 <= limite <= 1000:
             raise ValueError("El limite debe estar entre 1 y 1000")
 
@@ -57,7 +57,7 @@ class MongoViajeRepository(IViajeRepository):
                 {"_id": 0}
             ).limit(limite).max_time_ms(15000)
 
-            viajes = [Viaje.desde_documento(doc) for doc in documentos]
+            viajes = [Trip.from_document(doc) for doc in documentos]
             logger.info("Filtro de viajes ejecutado; resultados: %s", len(viajes))
             return viajes
         except PyMongoError as error:
@@ -65,7 +65,7 @@ class MongoViajeRepository(IViajeRepository):
             raise RepositoryError("No se pudo consultar viajes con filtros") from error
 
     # 4. CONTAR DOCUMENTOS
-    def contar_documentos(
+    def count_documents(
         self,
         filtros: Optional[dict[str, Any]] = None
     ) -> int:
@@ -81,7 +81,7 @@ class MongoViajeRepository(IViajeRepository):
             raise RepositoryError("No se pudieron contar los viajes") from error
 
     # 5. EJECUTAR AGREGACIONES
-    def agregar(self, pipeline: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    def aggregate(self, pipeline: list[dict[str, Any]]) -> list[dict[str, Any]]:
         if not pipeline:
             raise ValueError("El pipeline no puede estar vacio")
 
@@ -104,7 +104,7 @@ class MongoViajeRepository(IViajeRepository):
             raise RepositoryError("No se pudo ejecutar la agregacion") from error
 
     # 6. BUSCAR VIAJES CON PROYECCION DE CAMPOS
-    def buscar_con_proyeccion(
+    def find_with_projection(
         self,
         filtros: dict[str, Any],
         campos: list[str],
@@ -137,8 +137,8 @@ class MongoViajeRepository(IViajeRepository):
 
     # AYUDANTE PARA CONVERTIR VIAJE A DOCUMENTO
     @staticmethod
-    def _preparar_documento(registro: dict[str, Any] | Viaje) -> dict[str, Any]:
-        if isinstance(registro, Viaje):
+    def _prepare_document(registro: dict[str, Any] | Trip) -> dict[str, Any]:
+        if isinstance(registro, Trip):
             fecha = registro.boarding_datetime
             documento = {
                 "trip_id": registro.trip_id,
@@ -162,7 +162,7 @@ class MongoViajeRepository(IViajeRepository):
         elif isinstance(registro, dict):
             documento = dict(registro)
         else:
-            raise ValueError("El registro debe ser un Viaje o diccionario")
+            raise ValueError("El registro debe ser un Trip o diccionario")
 
         documento.pop("_id", None)
         trip_id = documento.get("trip_id")
@@ -172,9 +172,9 @@ class MongoViajeRepository(IViajeRepository):
         return documento
 
     # 7. HU-07: GUARDAR VIAJES POR LOTES
-    def guardar_lote(
+    def save_batch(
         self,
-        registros: list[dict[str, Any] | Viaje]
+        registros: list[dict[str, Any] | Trip]
     ) -> dict[str, int]:
         if not isinstance(registros, list) or not 1 <= len(registros) <= 1000:
             raise ValueError("El lote debe contener entre 1 y 1000 registros")
@@ -187,7 +187,7 @@ class MongoViajeRepository(IViajeRepository):
         operaciones = []
         identificadores = set()
         for registro in registros:
-            documento = self._preparar_documento(registro)
+            documento = self._prepare_document(registro)
             trip_id = documento["trip_id"]
             if trip_id in identificadores:
                 continue
@@ -213,11 +213,11 @@ class MongoViajeRepository(IViajeRepository):
             raise RepositoryError("No se pudo guardar el lote de viajes") from error
 
     # 8. HU-07: CONSULTAR VIAJES POR PAGINAS
-    def obtener_pagina(
+    def get_page(
         self,
         limite: int = 100,
         despues_de: Optional[str] = None
-    ) -> list[Viaje]:
+    ) -> list[Trip]:
         if isinstance(limite, bool) or not isinstance(limite, int) or not 1 <= limite <= 1000:
             raise ValueError("El limite debe estar entre 1 y 1000")
         if despues_de is not None and (
@@ -236,7 +236,7 @@ class MongoViajeRepository(IViajeRepository):
                 {"_id": 0}
             ).sort("trip_id", 1).limit(limite).max_time_ms(15000)
 
-            viajes = [Viaje.desde_documento(doc) for doc in documentos]
+            viajes = [Trip.from_document(doc) for doc in documentos]
             logger.info("Pagina consultada; viajes obtenidos: %s", len(viajes))
             return viajes
         except PyMongoError as error:
@@ -244,14 +244,14 @@ class MongoViajeRepository(IViajeRepository):
             raise RepositoryError("No se pudo consultar la pagina de viajes") from error
 
     # 9. HU-08: FILTRAR VIAJES POR MODO, RUTA, DIA Y HORA
-    def filtrar_viajes(
+    def filter_trips(
         self,
         modo: Optional[str] = None,
         ruta: Optional[str] = None,
         fecha: Optional[str] = None,
         hora: Optional[int] = None,
         limite: int = 100
-    ) -> list[Viaje]:
+    ) -> list[Trip]:
 
         # VALIDAR QUE EXISTA AL MENOS UN FILTRO
         if all(valor is None for valor in (modo, ruta, fecha, hora)):
@@ -295,8 +295,8 @@ class MongoViajeRepository(IViajeRepository):
                 raise ValueError("La hora debe estar entre 0 y 23")
             filtros["hour"] = str(hora)
 
-        return self.buscar_por_filtro(filtros, limite=limite)
+        return self.find_by_filter(filtros, limite=limite)
 
     # 10. CERRAR CONEXION MONGODB
-    def cerrar(self):
-        self.conexion.cerrar()
+    def close(self):
+        self.conexion.close()

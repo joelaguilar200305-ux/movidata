@@ -1,7 +1,7 @@
 
 from time import perf_counter
 
-from repositories.mongo_viaje_repository import MongoViajeRepository
+from repositories.mongo_trip_repository import MongoTripRepository
 
 
 # EJECUTAR CONSULTAS Y MEDIR RENDIMIENTO
@@ -11,7 +11,7 @@ def ejecutar_consulta(repositorio, nombre, pipeline):
 
     inicio = perf_counter()
 
-    resultados = repositorio.agregar(pipeline)
+    resultados = repositorio.aggregate(pipeline)
 
     tiempo = (perf_counter() - inicio) * 1000
 
@@ -29,7 +29,7 @@ def ejecutar_consulta(repositorio, nombre, pipeline):
 
 def main():
 
-    repositorio = MongoViajeRepository()
+    repositorio = MongoTripRepository()
 
     try:
         print("=== FASE 3: CONSULTAS HU-11 ===")
@@ -271,7 +271,7 @@ def main():
         print("HU-11: CONSULTAS VALIDADAS")
 
     finally:
-        repositorio.cerrar()
+        repositorio.close()
 
 
 if __name__ == "__main__":
