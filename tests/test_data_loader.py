@@ -37,7 +37,7 @@ class TestDataLoader(unittest.TestCase):
                 "distance_km": [10, 10, 5],
                 "duration_min": [20, 20, 15],
                 "fare": [0.35, 0.35, 0.25],
-                "payment_method": ["Tarjeta"] * 3,
+                "payment_method": ["Card"] * 3,
                 "weather": ["Soleado"] * 3,
             }
 

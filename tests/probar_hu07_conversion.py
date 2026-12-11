@@ -1,6 +1,6 @@
 
-from domain.viaje import Viaje
-from repositories.mongo_viaje_repository import MongoViajeRepository
+from domain.trip import Trip
+from repositories.mongo_trip_repository import MongoTripRepository
 
 
 def main():
@@ -20,31 +20,31 @@ def main():
         "distance_km": 3.5,
         "duration_min": 12.0,
         "fare": 0.35,
-        "payment_method": "Tarjeta",
+        "payment_method": "Card",
         "weather": "Soleado"
     }
 
-    # Convertir documento a objeto Viaje
-    viaje = Viaje.desde_documento(documento)
+    # Convertir documento a objeto Trip
+    viaje = Trip.from_document(documento)
 
-    assert isinstance(viaje, Viaje)
+    assert isinstance(viaje, Trip)
 
-    print("Documento convertido a Viaje: CORRECTO")
+    print("Documento convertido a Trip: CORRECTO")
 
-    # Convertir Viaje nuevamente a documento
-    convertido = MongoViajeRepository._preparar_documento(
+    # Convertir Trip nuevamente a documento
+    convertido = MongoTripRepository._prepare_document(
         viaje
     )
 
     assert convertido == documento
 
-    print("Viaje convertido a documento: CORRECTO")
+    print("Trip convertido a documento: CORRECTO")
 
     # Comprobar que no se conserva el _id de MongoDB
     documento_con_id = dict(documento)
     documento_con_id["_id"] = "SIMULADO"
 
-    preparado = MongoViajeRepository._preparar_documento(
+    preparado = MongoTripRepository._prepare_document(
         documento_con_id
     )
 

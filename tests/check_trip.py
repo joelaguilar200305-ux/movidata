@@ -1,4 +1,4 @@
-from domain.viaje import Viaje
+from domain.trip import Trip
 
 # Documento tal como está guardado en Atlas (todos los valores son texto)
 DOCUMENT = {
@@ -20,7 +20,7 @@ DOCUMENT = {
     "weather": "Lluvia",
 }
 
-trip = Viaje.desde_documento(DOCUMENT)
+trip = Trip.from_document(DOCUMENT)
 assert trip.fare == 0.12 and trip.hour == 13
 assert trip.user_type == "Estudiante"
 assert trip.district == "San Miguelito"
@@ -28,6 +28,6 @@ print("Document with user_type and district: OK")
 
 # Un documento sin esos campos sigue funcionando
 incomplete = {k: v for k, v in DOCUMENT.items() if k not in ("user_type", "district")}
-trip = Viaje.desde_documento(incomplete)
+trip = Trip.from_document(incomplete)
 assert trip.user_type is None and trip.district is None
 print("Document without user_type and district: OK")

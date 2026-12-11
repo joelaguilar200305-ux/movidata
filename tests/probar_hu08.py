@@ -1,13 +1,13 @@
 
 from time import perf_counter
 
-from domain.viaje import Viaje
-from repositories.mongo_viaje_repository import MongoViajeRepository
+from domain.trip import Trip
+from repositories.mongo_trip_repository import MongoTripRepository
 
 
 def main():
 
-    repositorio = MongoViajeRepository()
+    repositorio = MongoTripRepository()
 
     try:
         print("=== PRUEBAS HU-08 MOVIDATA ===")
@@ -53,7 +53,7 @@ def main():
 
             inicio = perf_counter()
 
-            viajes = repositorio.filtrar_viajes(
+            viajes = repositorio.filter_trips(
                 **parametros,
                 limite=5
             )
@@ -64,7 +64,7 @@ def main():
 
             for viaje in viajes:
 
-                assert isinstance(viaje, Viaje)
+                assert isinstance(viaje, Trip)
 
                 if "modo" in parametros:
                     assert viaje.transport_mode == modo
@@ -89,7 +89,7 @@ def main():
         print("\nHU-08: FILTROS VALIDADOS")
 
     finally:
-        repositorio.cerrar()
+        repositorio.close()
 
 
 if __name__ == "__main__":

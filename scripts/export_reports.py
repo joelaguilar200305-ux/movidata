@@ -1,4 +1,4 @@
-from repositories.mongo_viaje_repository import MongoViajeRepository
+from repositories.mongo_trip_repository import MongoTripRepository
 from services.report_service import ReportService
 
 # Análisis que se exportan para alimentar el dashboard de Power BI
@@ -10,7 +10,7 @@ MAX_TRIPS = 1000000
 
 def main():
     """Genera los archivos de exports/ a partir de los viajes de Atlas."""
-    repository = MongoViajeRepository()
+    repository = MongoTripRepository()
     try:
         service = ReportService(repository)
         # Los viajes se leen una sola vez y se reutilizan en cada análisis
@@ -20,7 +20,7 @@ def main():
             for path in service.export_result(result):
                 print(f"Archivo generado: {path}")
     finally:
-        repository.cerrar()
+        repository.close()
 
 
 if __name__ == "__main__":

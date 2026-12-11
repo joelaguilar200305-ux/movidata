@@ -74,7 +74,7 @@ python -m pip install -r requirements.txt
 
 La conexión a MongoDB se administra mediante el archivo:
 
-`config/conexion_mongo.py`
+`config/mongo_connection.py`
 
 Este componente implementa una conexión centralizada mediante el patrón Singleton.
 
@@ -127,15 +127,15 @@ La arquitectura utiliza separación por capas y patrones de diseño para organiz
 movidata/
 |
 |-- config/
-|   |-- conexion_mongo.py          Conexión centralizada (Singleton)
+|   |-- mongo_connection.py          Conexión centralizada (Singleton)
 |
 |-- domain/
-|   |-- viaje.py                   Entidad Viaje
+|   |-- trip.py                   Entidad Trip
 |   |-- exceptions.py              Jerarquía de excepciones del proyecto
 |
 |-- repositories/
-|   |-- i_viaje_repository.py      Interfaz del Repository
-|   |-- mongo_viaje_repository.py  Implementación con MongoDB
+|   |-- i_trip_repository.py      Interfaz del Repository
+|   |-- mongo_trip_repository.py  Implementación con MongoDB
 |
 |-- analysis/
 |   |-- analysis_result.py         Resultado de un análisis
@@ -160,7 +160,7 @@ movidata/
 |-- data/                          Dataset (no se sube a GitHub)
 |-- exports/                       Resultados para Power BI (no se sube a GitHub)
 |
-|-- carga_mongo.py                 Carga progresiva del CSV a Atlas
+|-- load_to_mongo.py                 Carga progresiva del CSV a Atlas
 |-- .env                           Credenciales (no se sube a GitHub)
 |-- .gitignore
 |-- requirements.txt
@@ -171,22 +171,22 @@ movidata/
 
 El acceso a los datos se organiza mediante una interfaz y una implementación concreta.
 
-**Interfaz:** `repositories/i_viaje_repository.py` (clase `IViajeRepository`)
+**Interfaz:** `repositories/i_trip_repository.py` (clase `ITripRepository`)
 
-**Implementación MongoDB:** `repositories/mongo_viaje_repository.py` (clase `MongoViajeRepository`)
+**Implementación MongoDB:** `repositories/mongo_trip_repository.py` (clase `MongoTripRepository`)
 
 El patrón Repository permite separar la lógica de acceso a datos del resto de la aplicación.
 
 ### Métodos del Repository
 
-- `buscar_por_id()`
-- `buscar_por_filtro()`
-- `contar_documentos()`
-- `agregar()`
-- `buscar_con_proyeccion()`
-- `obtener_pagina()`: lee los viajes por páginas, usado para procesar 1,000,000 de viajes sin saturar la memoria.
+- `find_by_id()`
+- `find_by_filter()`
+- `count_documents()`
+- `aggregate()`
+- `find_with_projection()`
+- `get_page()`: lee los viajes por páginas, usado para procesar 1,000,000 de viajes sin saturar la memoria.
 
-También se dispone del método `cerrar()` para administrar el cierre de la conexión.
+También se dispone del método `close()` para administrar el cierre de la conexión.
 
 ### Patrón Strategy
 
@@ -214,7 +214,7 @@ Si el tipo no existe, la fábrica lanza un error del proyecto.
 
 ### Conexión centralizada
 
-La clase `MongoConnection`, ubicada en `config/conexion_mongo.py`, administra la conexión con MongoDB Atlas y obtiene los parámetros desde el archivo `.env`.
+La clase `MongoConnection`, ubicada en `config/mongo_connection.py`, administra la conexión con MongoDB Atlas y obtiene los parámetros desde el archivo `.env`.
 
 El objetivo es evitar que los repositorios mantengan nombres fijos de base de datos, colección o credenciales.
 
@@ -297,7 +297,7 @@ El proyecto contempla las siguientes etapas:
 
 **Documentos cargados y verificados:** 1,000,000
 
-Los campos se almacenan como texto; la entidad `Viaje` convierte la hora, la tarifa, la distancia y la duración a sus tipos numéricos.
+Los campos se almacenan como texto; la entidad `Trip` convierte la hora, la tarifa, la distancia y la duración a sus tipos numéricos.
 
 ### Índices existentes
 
@@ -312,7 +312,7 @@ No se crearon índices adicionales para distrito o transporte debido a las limit
 
 La carga de registros se realizó utilizando el archivo:
 
-`carga_mongo.py`
+`load_to_mongo.py`
 
 ### Parámetros
 
@@ -322,7 +322,7 @@ La carga de registros se realizó utilizando el archivo:
 ### Ejemplo de ejecución
 
 ```powershell
-python carga_mongo.py --inicio 100000 --cantidad 10000
+python load_to_mongo.py --inicio 100000 --cantidad 10000
 ```
 
 ### Configuración de carga
@@ -425,14 +425,14 @@ La validación de fechas comprueba su formato textual, pero no garantiza por sí
 
 Se incorporó el método:
 
-`buscar_con_proyeccion()`
+`find_with_projection()`
 
 Este método permite recuperar únicamente los campos necesarios de cada documento.
 
 ### Ejemplo de uso
 
 ```python
-viajes = repositorio.buscar_con_proyeccion(
+viajes = repositorio.find_with_projection(
     {"district": "San Miguelito"},
     ["trip_id", "district"],
     limite=5
@@ -528,7 +528,7 @@ python -m tests.comparar_rendimiento_indices
 Estas pruebas no necesitan conexión a Atlas.
 
 ```powershell
-python -m tests.check_viaje
+python -m tests.check_trip
 ```
 
 ```powershell
@@ -628,7 +628,7 @@ https://github.com/joelaguilar200305-ux/movidata
 
 - Carga y verificación de 1,000,000 de documentos en MongoDB Atlas.
 - Patrón Repository con consultas, agregaciones, validación de datos y análisis de rendimiento.
-- Entidad `Viaje`, jerarquía de excepciones y registro de eventos.
+- Entidad `Trip`, jerarquía de excepciones y registro de eventos.
 - Estrategias de demanda, perfiles, rutas y recaudación, creadas desde `StrategyFactory`.
 - Servicio de reportes y exportación de 22 archivos para Power BI.
 

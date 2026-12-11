@@ -53,7 +53,7 @@ class MongoConnection:
     def get_instance(cls):
         return cls()
 
-    def cerrar(self):
+    def close(self):
         if getattr(self, "_initialized", False):
             self.cliente.close()
             self._initialized = False

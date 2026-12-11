@@ -1,7 +1,7 @@
 from analysis.analysis_result import AnalysisResult
 from analysis.i_analysis_strategy import IAnalysisStrategy
 from domain.exceptions import AnalysisError
-from domain.viaje import Viaje
+from domain.trip import Trip
 from utils.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -19,7 +19,7 @@ class RevenueAnalysisStrategy(IAnalysisStrategy):
     así que al sumarla se refleja el efecto de esos descuentos.
     """
 
-    def analyze(self, data: list[Viaje]) -> AnalysisResult:
+    def analyze(self, data: list[Trip]) -> AnalysisResult:
         if not data:
             raise AnalysisError("Cannot analyze revenue: no trips provided")
 

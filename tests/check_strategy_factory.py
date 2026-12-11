@@ -3,13 +3,13 @@ from datetime import datetime
 from analysis.analysis_result import AnalysisResult
 from analysis.strategy_factory import StrategyFactory
 from domain.exceptions import AnalysisError
-from domain.viaje import Viaje
+from domain.trip import Trip
 
 
 def make_trip(
     trip_id: str, hour: int, day: str, mode: str, route: str, origin: str
-) -> Viaje:
-    return Viaje(
+) -> Trip:
+    return Trip(
         trip_id=trip_id,
         card_id="TRJ0001",
         transport_mode=mode,

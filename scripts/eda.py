@@ -27,7 +27,7 @@ COLUMNAS_TEXTO = [
 ]
 FILAS_ANALIZADAS = 1_000_000  # mismo subconjunto cargado en MongoDB Atlas
 
-def a_markdown(tabla: pd.DataFrame) -> str:
+def to_markdown(tabla: pd.DataFrame) -> str:
     """Convierte un DataFrame a tabla Markdown sin depender de otras librerías."""
     encabezado = "| " + " | ".join(str(c) for c in tabla.columns) + " |"
     separador = "| " + " | ".join("---" for _ in tabla.columns) + " |"
@@ -38,14 +38,14 @@ def a_markdown(tabla: pd.DataFrame) -> str:
     return "\n".join([encabezado, separador, *filas])
 
 
-def conteo(datos: pd.DataFrame, columna: str) -> pd.DataFrame:
+def count_by(datos: pd.DataFrame, columna: str) -> pd.DataFrame:
     """Cantidad y porcentaje de viajes por cada valor de una columna."""
     tabla = datos[columna].value_counts().rename_axis(columna).reset_index(name="viajes")
     tabla["porcentaje"] = (tabla["viajes"] / len(datos) * 100).round(2)
     return tabla
 
 
-def guardar_grafico_horas(datos: pd.DataFrame) -> None:
+def save_hours_chart(datos: pd.DataFrame) -> None:
     por_hora = datos.groupby("hour").size()
     plt.figure(figsize=(10, 5))
     plt.bar(por_hora.index, por_hora.values)
@@ -58,7 +58,7 @@ def guardar_grafico_horas(datos: pd.DataFrame) -> None:
     plt.close()
 
 
-def guardar_grafico_tarifa(datos: pd.DataFrame) -> None:
+def save_fare_chart(datos: pd.DataFrame) -> None:
     tarifa = datos.groupby("user_type", observed=True)["fare"].mean().sort_values()
     plt.figure(figsize=(8, 5))
     plt.bar(tarifa.index.astype(str), tarifa.values)
@@ -91,13 +91,13 @@ def main() -> None:
     )
 
     secciones = [
-        "## Resumen general\n\n" + a_markdown(resumen),
-        "## Estadísticos descriptivos\n\n" + a_markdown(estadisticos),
+        "## Resumen general\n\n" + to_markdown(resumen),
+        "## Estadísticos descriptivos\n\n" + to_markdown(estadisticos),
     ]
     for columna in ["transport_mode", "user_type", "payment_method", "weather"]:
-        secciones.append(f"## Viajes por {columna}\n\n" + a_markdown(conteo(datos, columna)))
+        secciones.append(f"## Viajes por {columna}\n\n" + to_markdown(count_by(datos, columna)))
     secciones.append(
-        "## Las 5 rutas con más viajes\n\n" + a_markdown(conteo(datos, "route_line").head(5))
+        "## Las 5 rutas con más viajes\n\n" + to_markdown(count_by(datos, "route_line").head(5))
     )
 
     por_hora = datos.groupby("hour").size()
@@ -107,8 +107,8 @@ def main() -> None:
     )
 
     (DOCS / "eda_tablas.md").write_text("\n\n".join(secciones), encoding="utf-8")
-    guardar_grafico_horas(datos)
-    guardar_grafico_tarifa(datos)
+    save_hours_chart(datos)
+    save_fare_chart(datos)
 
 
 if __name__ == "__main__":

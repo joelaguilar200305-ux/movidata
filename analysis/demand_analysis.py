@@ -3,7 +3,7 @@ from collections import Counter
 from analysis.analysis_result import AnalysisResult
 from analysis.i_analysis_strategy import IAnalysisStrategy
 from domain.exceptions import AnalysisError
-from domain.viaje import Viaje
+from domain.trip import Trip
 from utils.logging_config import get_logger
 
 logger = get_logger(__name__)
@@ -15,7 +15,7 @@ PEAK_FACTOR = 1.5
 class DemandAnalysisStrategy(IAnalysisStrategy):
     """Analiza la demanda de viajes por hora y por día de la semana (HU-09)."""
 
-    def analyze(self, data: list[Viaje]) -> AnalysisResult:
+    def analyze(self, data: list[Trip]) -> AnalysisResult:
         if not data:
             raise AnalysisError("There are no trips to analyze")
 

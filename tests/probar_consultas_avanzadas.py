@@ -1,20 +1,20 @@
 
 
-from repositories.mongo_viaje_repository import 	MongoViajeRepository
+from repositories.mongo_trip_repository import 	MongoTripRepository
 
 
 def main():
     repositorio = None
 
     try:
-        repositorio = 	MongoViajeRepository()
+        repositorio = 	MongoTripRepository()
 
         print("=== CONSULTAS AVANZADAS MOVIDATA ===")
 
         # 1. FILTRO POR DISTRITO
         print("\n1. Viajes en San Miguelito")
 
-        viajes = repositorio.buscar_por_filtro(
+        viajes = repositorio.find_by_filter(
             {"district": "San Miguelito"},
             limite=5
         )
@@ -28,7 +28,7 @@ def main():
         # 2. FILTRO POR TRANSPORTE
         print("\n2. Total de viajes en Metrobus")
 
-        total = repositorio.contar_documentos(
+        total = repositorio.count_documents(
             {"transport_mode": "Metrobus"}
         )
 
@@ -37,7 +37,7 @@ def main():
         # 3. FILTRO POR RUTA
         print("\n3. Viajes de la ruta Tumba Muerto")
 
-        viajes_ruta = repositorio.buscar_por_filtro(
+        viajes_ruta = repositorio.find_by_filter(
             {"route_line": "Tumba Muerto"},
             limite=5
         )
@@ -62,7 +62,7 @@ def main():
             {"$limit": 5}
         ]
 
-        resultados = repositorio.agregar(
+        resultados = repositorio.aggregate(
             pipeline_distritos
         )
 
@@ -90,7 +90,7 @@ def main():
             }
         ]
 
-        resultados = repositorio.agregar(
+        resultados = repositorio.aggregate(
             pipeline_horas
         )
 
@@ -109,7 +109,7 @@ def main():
 
     finally:
         if repositorio is not None:
-            repositorio.cerrar()
+            repositorio.close()
 
 
 if __name__ == "__main__":

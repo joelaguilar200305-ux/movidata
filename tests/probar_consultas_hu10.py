@@ -1,10 +1,10 @@
 
-from repositories.mongo_viaje_repository import MongoViajeRepository
+from repositories.mongo_trip_repository import MongoTripRepository
 
 
 def main():
 
-    repositorio = MongoViajeRepository()
+    repositorio = MongoTripRepository()
 
     try:
         print("=== FASE 3: CONSULTAS HU-10 ===")
@@ -26,7 +26,7 @@ def main():
 
         print("\nTOP 10 RUTAS MAS TRANSITADAS")
 
-        rutas = repositorio.agregar(pipeline_rutas)
+        rutas = repositorio.aggregate(pipeline_rutas)
 
         for ruta in rutas:
             print(ruta)
@@ -48,7 +48,7 @@ def main():
 
         print("\nTOP 10 ORIGENES MAS UTILIZADOS")
 
-        origenes = repositorio.agregar(pipeline_origenes)
+        origenes = repositorio.aggregate(pipeline_origenes)
 
         for origen in origenes:
             print(origen)
@@ -59,7 +59,7 @@ def main():
         print("\nHU-10: CONSULTAS VALIDADAS")
 
     finally:
-        repositorio.cerrar()
+        repositorio.close()
 
 
 if __name__ == "__main__":

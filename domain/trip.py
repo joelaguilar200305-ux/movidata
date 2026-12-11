@@ -1,7 +1,7 @@
 from datetime import datetime
 
 
-class Viaje:
+class Trip:
     """Entidad que representa un viaje en Metro o Metrobus.
 
     Solo guarda datos: no contiene lógica de base de datos.
@@ -27,7 +27,7 @@ class Viaje:
         district: str | None = None,
     ) -> None:
         self._trip_id = trip_id                      # Identificador único del viaje (VJE...)
-        self._card_id = card_id                      # Tarjeta que realizó el viaje (TRJ...)
+        self._card_id = card_id                      # Card que realizó el viaje (TRJ...)
         self._transport_mode = transport_mode        # Metro o Metrobus
         self._route_line = route_line                # Línea del Metro o ruta del Metrobus
         self._origin = origin                        # Estación o parada de origen
@@ -108,8 +108,8 @@ class Viaje:
         return self._district
 
     @classmethod
-    def desde_documento(cls, documento: dict) -> "Viaje":
-        """Crea un Viaje a partir de un documento de MongoDB."""
+    def from_document(cls, documento: dict) -> "Trip":
+        """Crea un Trip a partir de un documento de MongoDB."""
         fecha = documento["boarding_datetime"]
         if not isinstance(fecha, datetime):
             fecha = datetime.fromisoformat(str(fecha))
