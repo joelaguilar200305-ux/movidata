@@ -108,29 +108,29 @@ class Trip:
         return self._district
 
     @classmethod
-    def from_document(cls, documento: dict) -> "Trip":
+    def from_document(cls, document: dict) -> "Trip":
         """Crea un Trip a partir de un documento de MongoDB."""
-        fecha = documento["boarding_datetime"]
-        if not isinstance(fecha, datetime):
-            fecha = datetime.fromisoformat(str(fecha))
+        trip_date = document["boarding_datetime"]
+        if not isinstance(trip_date, datetime):
+            trip_date = datetime.fromisoformat(str(trip_date))
         # El tipo de usuario y el distrito pueden no venir en el documento
-        user_type = documento.get("user_type")
-        district = documento.get("district")
+        user_type = document.get("user_type")
+        district = document.get("district")
         return cls(
-            trip_id=str(documento["trip_id"]),
-            card_id=str(documento["card_id"]),
-            transport_mode=str(documento["transport_mode"]),
-            route_line=str(documento["route_line"]),
-            origin=str(documento["origin"]),
-            destination=str(documento["destination"]),
-            boarding_datetime=fecha,
-            day_of_week=str(documento["day_of_week"]),
-            hour=int(documento["hour"]),
-            distance_km=float(documento["distance_km"]),
-            duration_min=float(documento["duration_min"]),
-            fare=float(documento["fare"]),
-            payment_method=str(documento["payment_method"]),
-            weather=str(documento["weather"]),
+            trip_id=str(document["trip_id"]),
+            card_id=str(document["card_id"]),
+            transport_mode=str(document["transport_mode"]),
+            route_line=str(document["route_line"]),
+            origin=str(document["origin"]),
+            destination=str(document["destination"]),
+            boarding_datetime=trip_date,
+            day_of_week=str(document["day_of_week"]),
+            hour=int(document["hour"]),
+            distance_km=float(document["distance_km"]),
+            duration_min=float(document["duration_min"]),
+            fare=float(document["fare"]),
+            payment_method=str(document["payment_method"]),
+            weather=str(document["weather"]),
             user_type=str(user_type) if user_type is not None else None,
             district=str(district) if district is not None else None,
         )

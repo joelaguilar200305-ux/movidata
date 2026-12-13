@@ -8,14 +8,14 @@ from domain.exceptions import RepositoryError
 from repositories.mongo_trip_repository import MongoTripRepository
 
 
-def comprobar_error(nombre, operacion):
+def comprobar_error(name, operacion):
 
     try:
         operacion()
 
     except RepositoryError as error:
         assert isinstance(error.__cause__, PyMongoError)
-        print(nombre, ": CORRECTO")
+        print(name, ": CORRECTO")
 
     else:
         raise AssertionError(
@@ -28,39 +28,39 @@ def main():
     print("=== PRUEBAS DE EXCEPCIONES HU-07 ===")
 
     # Repository simulado, sin conexion a Atlas
-    repositorio = object.__new__(MongoTripRepository)
+    repository = object.__new__(MongoTripRepository)
 
     # 1. SIMULAR ERROR DE BUSQUEDA
-    repositorio.coleccion = Mock()
-    repositorio.coleccion.find_one.side_effect = PyMongoError(
+    repository.collection = Mock()
+    repository.collection.find_one.side_effect = PyMongoError(
         "Error simulado de consulta"
     )
 
     comprobar_error(
         "Busqueda por ID",
-        lambda: repositorio.find_by_id("PRUEBA001")
+        lambda: repository.find_by_id("PRUEBA001")
     )
 
     # 2. SIMULAR ERROR DE PAGINACION
-    repositorio.coleccion = Mock()
-    repositorio.coleccion.find.side_effect = PyMongoError(
+    repository.collection = Mock()
+    repository.collection.find.side_effect = PyMongoError(
         "Error simulado de paginacion"
     )
 
     comprobar_error(
         "Paginacion",
-        lambda: repositorio.get_page(limite=5)
+        lambda: repository.get_page(limit=5)
     )
 
     # 3. VERIFICAR BLOQUEO DE ESCRITURA
-    repositorio.coleccion = Mock()
+    repository.collection = Mock()
 
     with patch.dict(
         os.environ,
         {"MOVIDATA_HABILITAR_ESCRITURA": "false"}
     ):
         try:
-            repositorio.save_batch([
+            repository.save_batch([
                 {"trip_id": "PRUEBA001"}
             ])
 
@@ -72,11 +72,11 @@ def main():
                 "La escritura no fue bloqueada"
             )
 
-    repositorio.coleccion.bulk_write.assert_not_called()
+    repository.collection.bulk_write.assert_not_called()
 
     # 4. SIMULAR ERROR DE INSERCION
-    repositorio.coleccion = Mock()
-    repositorio.coleccion.bulk_write.side_effect = PyMongoError(
+    repository.collection = Mock()
+    repository.collection.bulk_write.side_effect = PyMongoError(
         "Error simulado de insercion"
     )
 
@@ -86,7 +86,7 @@ def main():
     ):
         comprobar_error(
             "Insercion por lotes",
-            lambda: repositorio.save_batch([
+            lambda: repository.save_batch([
                 {"trip_id": "PRUEBA001"}
             ])
         )

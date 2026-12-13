@@ -13,9 +13,9 @@ class FakeRepository:
     def __init__(self, trips):
         self._trips = trips
 
-    def get_page(self, limite, despues_de=None):
-        pending = [t for t in self._trips if despues_de is None or t.trip_id > despues_de]
-        return pending[:limite]
+    def get_page(self, limit, after_id=None):
+        pending = [t for t in self._trips if after_id is None or t.trip_id > after_id]
+        return pending[:limit]
 
 
 def build_trips(total):

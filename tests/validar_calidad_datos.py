@@ -18,19 +18,19 @@ def main():
     with MongoClient(
         uri,
         serverSelectionTimeoutMS=5000
-    ) as cliente:
+    ) as client:
 
-        cliente.admin.command("ping")
-        coleccion = cliente["movidata"]["viajes"]
+        client.admin.command("ping")
+        collection = client["movidata"]["viajes"]
 
         print("=== CALIDAD DE DATOS MOVIDATA ===")
 
-        total = coleccion.count_documents({})
+        total = collection.count_documents({})
         print("Total documentos:", total)
 
         print("\n1. VALIDACION DE INDICE UNICO")
 
-        indices = list(coleccion.list_indexes())
+        indices = list(collection.list_indexes())
         indice_unico = any(
             indice.get("key", {}).get("trip_id") == 1
             and indice.get("unique", False)
@@ -50,14 +50,14 @@ def main():
             "route_line"
         ]
 
-        for campo in campos_texto:
-            incorrectos = coleccion.count_documents({
-                campo: {"$not": {"$type": "string"}}
+        for field in campos_texto:
+            incorrectos = collection.count_documents({
+                field: {"$not": {"$type": "string"}}
             })
 
-            print(campo, "tipos diferentes de string:", incorrectos)
+            print(field, "tipos diferentes de string:", incorrectos)
 
-        incorrectos_hora = coleccion.count_documents({
+        incorrectos_hora = collection.count_documents({
             "hour": {"$not": {"$type": "string"}}
         })
 
@@ -80,13 +80,13 @@ def main():
             {"$count": "invalidas"}
         ]
 
-        resultado = list(
-            coleccion.aggregate(pipeline_horas)
+        result = list(
+            collection.aggregate(pipeline_horas)
         )
 
         invalidas = (
-            resultado[0]["invalidas"]
-            if resultado else 0
+            result[0]["invalidas"]
+            if result else 0
         )
 
         print("Horas invalidas:", invalidas)
@@ -108,13 +108,13 @@ def main():
             {"$count": "invalidas"}
         ]
 
-        resultado = list(
-            coleccion.aggregate(pipeline_fechas)
+        result = list(
+            collection.aggregate(pipeline_fechas)
         )
 
         invalidas = (
-            resultado[0]["invalidas"]
-            if resultado else 0
+            result[0]["invalidas"]
+            if result else 0
         )
 
         print("Fechas con formato invalido:", invalidas)

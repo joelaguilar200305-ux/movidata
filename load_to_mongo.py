@@ -14,9 +14,9 @@ BASE = Path(__file__).resolve().parent
 load_dotenv(BASE / ".env")
 
 URI = os.getenv("MONGODB_URI")
-ARCHIVO = BASE / "data" / "viajes_movidata.csv"
+CSV_FILE = BASE / "data" / "viajes_movidata.csv"
 
-TAMANO_BLOQUE = 1000
+BLOCK_SIZE = 1000
 # Control de carga progresiva de MoviData
 # Los registros se procesan en bloques de 1000
 
@@ -39,102 +39,102 @@ def main():
         print("ERROR: Falta MONGODB_URI en .env")
         return
 
-    if not ARCHIVO.exists():
+    if not CSV_FILE.exists():
         print("ERROR: No existe el archivo CSV")
         return
 
-    cliente = None
+    client = None
 
     try:
-        cliente = MongoClient(
+        client = MongoClient(
             URI,
             serverSelectionTimeoutMS=5000
         )
-        cliente.admin.command("ping")
+        client.admin.command("ping")
 
-        coleccion = cliente["movidata"]["viajes"]
+        collection = client["movidata"]["viajes"]
 
         print("Conexion exitosa con MongoDB Atlas")
         print("Documentos iniciales:",
-              coleccion.count_documents({}))
+              collection.count_documents({}))
 
         # Evitar duplicados
-        coleccion.create_index("trip_id", unique=True)
+        collection.create_index("trip_id", unique=True)
 
-        procesados = 0
-        insertados = 0
-        existentes = 0
+        processed = 0
+        inserted = 0
+        existing = 0
 
         with open(
-            ARCHIVO,
+            CSV_FILE,
             encoding="utf-8-sig",
             newline=""
-        ) as archivo:
+        ) as file:
 
-            lector = csv.DictReader(archivo)
+            reader = csv.DictReader(file)
 
-            if "trip_id" not in (lector.fieldnames or []):
+            if "trip_id" not in (reader.fieldnames or []):
                 raise ValueError("Falta la columna trip_id")
 
-            filas = islice(
-                lector,
+            rows = islice(
+                reader,
                 args.inicio,
                 args.inicio + args.cantidad
             )
 
             while True:
-                bloque = list(islice(filas, TAMANO_BLOQUE))
+                block = list(islice(rows, BLOCK_SIZE))
 
-                if not bloque:
+                if not block:
                     break
 
-                operaciones = []
+                operations = []
 
-                for fila in bloque:
-                    identificador = fila["trip_id"]
+                for row in block:
+                    identifier = row["trip_id"]
 
-                    if not identificador:
+                    if not identifier:
                         raise ValueError("trip_id vacio")
 
-                    operaciones.append(
+                    operations.append(
                         UpdateOne(
-                            {"trip_id": identificador},
-                            {"$setOnInsert": fila},
+                            {"trip_id": identifier},
+                            {"$setOnInsert": row},
                             upsert=True
                         )
                     )
 
-                resultado = coleccion.bulk_write(
-                    operaciones,
+                result = collection.bulk_write(
+                    operations,
                     ordered=False
                 )
 
-                procesados += len(bloque)
-                insertados += resultado.upserted_count
-                existentes += resultado.matched_count
+                processed += len(block)
+                inserted += result.upserted_count
+                existing += result.matched_count
 
                 print(
-                    "Procesados:", procesados,
-                    "| Nuevos:", insertados,
-                    "| Existentes:", existentes
+                    "Procesados:", processed,
+                    "| Nuevos:", inserted,
+                    "| Existentes:", existing
                 )
 
         print("\nCARGA FINALIZADA")
         print("Inicio:", args.inicio)
-        print("Registros procesados:", procesados)
-        print("Nuevos insertados:", insertados)
-        print("Ya existentes:", existentes)
+        print("Registros procesados:", processed)
+        print("Nuevos insertados:", inserted)
+        print("Ya existentes:", existing)
         print(
             "Total en MongoDB:",
-            coleccion.count_documents({})
+            collection.count_documents({})
         )
 
     except (PyMongoError, OSError, ValueError) as error:
         print("ERROR:", type(error).__name__, str(error))
 
     finally:
-        if cliente is not None:
-            cliente.close()
+        if client is not None:
+            client.close()
 
 
 if __name__ == "__main__":

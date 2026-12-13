@@ -6,10 +6,10 @@ from pymongo import MongoClient
 
 def main():
     load_dotenv(".env")
-    cliente = MongoClient(os.environ["MONGODB_URI"])
+    client = MongoClient(os.environ["MONGODB_URI"])
 
     try:
-        coleccion = cliente["movidata"]["viajes"]
+        collection = client["movidata"]["viajes"]
 
         consultas = {
             "Busqueda por trip_id": {
@@ -25,12 +25,12 @@ def main():
 
         print("=== COMPARACION DE INDICES MOVIDATA ===")
 
-        for nombre, filtro in consultas.items():
-            plan = coleccion.find(filtro).limit(5).explain()
+        for name, filtro in consultas.items():
+            plan = collection.find(filtro).limit(5).explain()
 
             estadisticas = plan["executionStats"]
 
-            print("\nConsulta:", nombre)
+            print("\nConsulta:", name)
             print(
                 "Documentos examinados:",
                 estadisticas["totalDocsExamined"]
@@ -47,7 +47,7 @@ def main():
         print("\nCOMPARACION FINALIZADA")
 
     finally:
-        cliente.close()
+        client.close()
 
 
 if __name__ == "__main__":

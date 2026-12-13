@@ -3,30 +3,30 @@ from repositories.mongo_trip_repository import 	MongoTripRepository
 
 
 def main():
-    repositorio = None
+    repository = None
 
     try:
-        repositorio = 	MongoTripRepository()
+        repository = 	MongoTripRepository()
 
         print("=== PRUEBAS REPOSITORY MOVIDATA ===")
 
         print("\n1. Consultar 5 viajes")
-        viajes = repositorio.find_by_filter({}, limite=5)
+        trips = repository.find_by_filter({}, limit=5)
 
-        for viaje in viajes:
+        for viaje in trips:
             print(
                 viaje.trip_id,
                 viaje.transport_mode,
             )
 
         print("\n2. Contar viajes de Metrobus")
-        total = repositorio.count_documents(
+        total = repository.count_documents(
             {"transport_mode": "Metrobus"}
         )
         print("Total Metrobus:", total)
 
         print("\n3. Agrupar viajes por transporte")
-        resultados = repositorio.aggregate([
+        results = repository.aggregate([
             {
                 "$group": {
                     "_id": "$transport_mode",
@@ -38,8 +38,8 @@ def main():
             }
         ])
 
-        for resultado in resultados:
-            print(resultado)
+        for result in results:
+            print(result)
 
         print("\nPRUEBAS FINALIZADAS")
 
@@ -52,8 +52,8 @@ def main():
         raise
 
     finally:
-        if repositorio is not None:
-            repositorio.close()
+        if repository is not None:
+            repository.close()
 
 
 if __name__ == "__main__":

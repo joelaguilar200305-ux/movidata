@@ -31,7 +31,7 @@ class MongoConnection:
                 "Faltan variables de MongoDB en .env"
             )
 
-        cliente = MongoClient(
+        client = MongoClient(
             uri,
             serverSelectionTimeoutMS=10000,
             socketTimeoutMS=30000,
@@ -39,14 +39,14 @@ class MongoConnection:
         )
 
         try:
-            cliente.admin.command("ping")
+            client.admin.command("ping")
         except Exception:
-            cliente.close()
+            client.close()
             raise
 
-        self.cliente = cliente
-        self.database = cliente[database_name]
-        self.coleccion = self.database[collection_name]
+        self.client = client
+        self.database = client[database_name]
+        self.collection = self.database[collection_name]
         self._initialized = True
 
     @classmethod
@@ -55,6 +55,6 @@ class MongoConnection:
 
     def close(self):
         if getattr(self, "_initialized", False):
-            self.cliente.close()
+            self.client.close()
             self._initialized = False
             type(self)._instance = None

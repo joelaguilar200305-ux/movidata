@@ -100,7 +100,7 @@ def repository(monkeypatch):
             make_document("VJE000000003", "Metro"),
         ]
     )
-    connection = SimpleNamespace(coleccion=collection, close=lambda: None)
+    connection = SimpleNamespace(collection=collection, close=lambda: None)
     monkeypatch.setattr(MongoConnection, "get_instance", classmethod(lambda cls: connection))
     return MongoTripRepository()
 
@@ -117,7 +117,7 @@ def test_find_by_id_missing_returns_none(repository):
 
 
 def test_find_by_filter_applies_limit(repository):
-    trips = repository.find_by_filter({"transport_mode": "Metro"}, limite=1)
+    trips = repository.find_by_filter({"transport_mode": "Metro"}, limit=1)
     assert len(trips) == 1
     assert trips[0].transport_mode == "Metro"
 
@@ -125,7 +125,7 @@ def test_find_by_filter_applies_limit(repository):
 @pytest.mark.parametrize("limit", [0, 1001, True, "10"])
 def test_find_by_filter_rejects_invalid_limit(repository, limit):
     with pytest.raises(ValueError):
-        repository.find_by_filter({}, limite=limit)
+        repository.find_by_filter({}, limit=limit)
 
 
 def test_count_documents_with_and_without_filter(repository):
@@ -146,7 +146,7 @@ def test_aggregate_rejects_empty_and_write_stages(repository):
 
 
 def test_find_with_projection_returns_only_requested_fields(repository):
-    rows = repository.find_with_projection({}, ["trip_id", "transport_mode"], limite=2)
+    rows = repository.find_with_projection({}, ["trip_id", "transport_mode"], limit=2)
     assert len(rows) == 2
     assert set(rows[0].keys()) == {"trip_id", "transport_mode"}
 
@@ -159,14 +159,14 @@ def test_find_with_projection_rejects_invalid_fields(repository):
 
 
 def test_get_page_uses_cursor(repository):
-    first_page = repository.get_page(limite=2)
+    first_page = repository.get_page(limit=2)
     assert [trip.trip_id for trip in first_page] == ["VJE000000001", "VJE000000002"]
-    second_page = repository.get_page(limite=2, despues_de="VJE000000002")
+    second_page = repository.get_page(limit=2, after_id="VJE000000002")
     assert [trip.trip_id for trip in second_page] == ["VJE000000003"]
 
 
 def test_filter_trips_by_mode(repository):
-    trips = repository.filter_trips(modo="Metro")
+    trips = repository.filter_trips(mode="Metro")
     assert [trip.trip_id for trip in trips] == ["VJE000000001", "VJE000000003"]
 
 
@@ -174,9 +174,9 @@ def test_filter_trips_validates_input(repository):
     with pytest.raises(ValueError):
         repository.filter_trips()
     with pytest.raises(ValueError):
-        repository.filter_trips(hora=24)
+        repository.filter_trips(hour=24)
     with pytest.raises(ValueError):
-        repository.filter_trips(fecha="2024-13-45")
+        repository.filter_trips(trip_date="2024-13-45")
 
 
 def test_save_batch_is_blocked_without_permission(repository, monkeypatch):

@@ -19,8 +19,8 @@ class ITripRepository(ABC):
     @abstractmethod
     def find_by_filter(
         self,
-        filtros: dict[str, Any],
-        limite: int = 100
+        filters: dict[str, Any],
+        limit: int = 100
     ) -> list[Trip]:
         pass
 
@@ -28,7 +28,7 @@ class ITripRepository(ABC):
     @abstractmethod
     def count_documents(
         self,
-        filtros: Optional[dict[str, Any]] = None
+        filters: Optional[dict[str, Any]] = None
     ) -> int:
         pass
 
@@ -44,9 +44,9 @@ class ITripRepository(ABC):
     @abstractmethod
     def find_with_projection(
         self,
-        filtros: dict[str, Any],
-        campos: list[str],
-        limite: int = 100
+        filters: dict[str, Any],
+        fields: list[str],
+        limit: int = 100
     ) -> list[dict[str, Any]]:
         pass
 
@@ -54,7 +54,7 @@ class ITripRepository(ABC):
     @abstractmethod
     def save_batch(
         self,
-        registros: list[dict[str, Any] | Trip]
+        records: list[dict[str, Any] | Trip]
     ) -> dict[str, int]:
         pass
 
@@ -62,8 +62,8 @@ class ITripRepository(ABC):
     @abstractmethod
     def get_page(
         self,
-        limite: int = 100,
-        despues_de: Optional[str] = None
+        limit: int = 100,
+        after_id: Optional[str] = None
     ) -> list[Trip]:
         pass
 
@@ -71,10 +71,10 @@ class ITripRepository(ABC):
     @abstractmethod
     def filter_trips(
         self,
-        modo: Optional[str] = None,
-        ruta: Optional[str] = None,
-        fecha: Optional[str] = None,
-        hora: Optional[int] = None,
-        limite: int = 100
+        mode: Optional[str] = None,
+        route: Optional[str] = None,
+        trip_date: Optional[str] = None,
+        hour: Optional[int] = None,
+        limit: int = 100
     ) -> list[Trip]:
         pass
