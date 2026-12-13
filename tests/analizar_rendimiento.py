@@ -18,10 +18,10 @@ def main():
     with MongoClient(
         uri,
         serverSelectionTimeoutMS=5000
-    ) as cliente:
+    ) as client:
 
-        cliente.admin.command("ping")
-        db = cliente["movidata"]
+        client.admin.command("ping")
+        db = client["movidata"]
 
         consultas = [
             ("Distrito San Miguelito",
@@ -32,14 +32,14 @@ def main():
 
         print("=== RENDIMIENTO DE CONTEOS ===")
 
-        for nombre, filtro in consultas:
+        for name, filtro in consultas:
 
             pipeline = [
                 {"$match": filtro},
                 {"$count": "total"}
             ]
 
-            resultado = db.command(
+            result = db.command(
                 "explain",
                 {
                     "aggregate": "viajes",
@@ -50,12 +50,12 @@ def main():
                 verbosity="executionStats"
             )
 
-            print(f"\nConsulta: {nombre}")
+            print(f"\nConsulta: {name}")
 
-            etapas = resultado.get("stages", [])
+            etapas = result.get("stages", [])
 
-            for etapa in etapas:
-                cursor = etapa.get("$cursor", {})
+            for stage in etapas:
+                cursor = stage.get("$cursor", {})
                 estadisticas = cursor.get(
                     "executionStats", {}
                 )

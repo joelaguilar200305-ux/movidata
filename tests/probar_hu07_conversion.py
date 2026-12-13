@@ -7,7 +7,7 @@ def main():
 
     print("=== PRUEBA DE CONVERSION HU-07 ===")
 
-    documento = {
+    document = {
         "trip_id": "HU07_PRUEBA001",
         "card_id": "TARJETA001",
         "transport_mode": "Metro",
@@ -25,7 +25,7 @@ def main():
     }
 
     # Convertir documento a objeto Trip
-    viaje = Trip.from_document(documento)
+    viaje = Trip.from_document(document)
 
     assert isinstance(viaje, Trip)
 
@@ -36,12 +36,12 @@ def main():
         viaje
     )
 
-    assert convertido == documento
+    assert convertido == document
 
     print("Trip convertido a documento: CORRECTO")
 
     # Comprobar que no se conserva el _id de MongoDB
-    documento_con_id = dict(documento)
+    documento_con_id = dict(document)
     documento_con_id["_id"] = "SIMULADO"
 
     preparado = MongoTripRepository._prepare_document(

@@ -15,10 +15,10 @@ from domain.exceptions import DataLoadError
 class TestDataLoader(unittest.TestCase):
 
     def test_carga_csv_correctamente(self):
-        with tempfile.TemporaryDirectory() as carpeta:
-            ruta = Path(carpeta) / "viajes.csv"
+        with tempfile.TemporaryDirectory() as folder:
+            route = Path(folder) / "viajes.csv"
 
-            datos = {
+            data = {
                 "trip_id": ["T001", "T001", "T002"],
                 "card_id": ["C001", "C001", "C002"],
                 "user_type": ["Regular", "Regular", "Regular"],
@@ -41,17 +41,17 @@ class TestDataLoader(unittest.TestCase):
                 "weather": ["Soleado"] * 3,
             }
 
-            pd.DataFrame(datos).to_csv(
-                ruta,
+            pd.DataFrame(data).to_csv(
+                route,
                 index=False
             )
 
-            loader = DataLoader(str(ruta))
-            resultado = loader.load_csv()
+            loader = DataLoader(str(route))
+            result = loader.load_csv()
 
-            self.assertEqual(len(resultado), 1)
+            self.assertEqual(len(result), 1)
             self.assertEqual(
-                resultado.iloc[0]["trip_id"],
+                result.iloc[0]["trip_id"],
                 "T001"
             )
 
@@ -62,14 +62,14 @@ class TestDataLoader(unittest.TestCase):
             loader.load_csv()
 
     def test_columnas_faltantes(self):
-        with tempfile.TemporaryDirectory() as carpeta:
-            ruta = Path(carpeta) / "incompleto.csv"
+        with tempfile.TemporaryDirectory() as folder:
+            route = Path(folder) / "incompleto.csv"
 
             pd.DataFrame({
                 "trip_id": ["T001"]
-            }).to_csv(ruta, index=False)
+            }).to_csv(route, index=False)
 
-            loader = DataLoader(str(ruta))
+            loader = DataLoader(str(route))
 
             with self.assertRaises(DataLoadError):
                 loader.load_csv()

@@ -5,31 +5,31 @@ from repositories.mongo_trip_repository import MongoTripRepository
 
 
 # EJECUTAR CONSULTAS Y MEDIR RENDIMIENTO
-def ejecutar_consulta(repositorio, nombre, pipeline):
+def ejecutar_consulta(repository, name, pipeline):
 
-    print("\n" + nombre)
+    print("\n" + name)
 
     inicio = perf_counter()
 
-    resultados = repositorio.aggregate(pipeline)
+    results = repository.aggregate(pipeline)
 
     tiempo = (perf_counter() - inicio) * 1000
 
-    for resultado in resultados:
-        print(resultado)
+    for result in results:
+        print(result)
 
     print("Tiempo (ms):", round(tiempo, 2))
 
-    assert len(resultados) > 0, (
+    assert len(results) > 0, (
         "ERROR: La consulta no devolvio resultados"
     )
 
-    return resultados
+    return results
 
 
 def main():
 
-    repositorio = MongoTripRepository()
+    repository = MongoTripRepository()
 
     try:
         print("=== FASE 3: CONSULTAS HU-11 ===")
@@ -79,7 +79,7 @@ def main():
         ]
 
         resultados_modo = ejecutar_consulta(
-            repositorio,
+            repository,
             "1. RECAUDACION POR MODO",
             pipeline_modo
         )
@@ -103,7 +103,7 @@ def main():
         ]
 
         resultados_usuario = ejecutar_consulta(
-            repositorio,
+            repository,
             "2. RECAUDACION POR TIPO DE USUARIO",
             pipeline_usuario
         )
@@ -133,7 +133,7 @@ def main():
         ]
 
         resultados_rutas = ejecutar_consulta(
-            repositorio,
+            repository,
             "3. TOP 10 RUTAS POR RECAUDACION",
             pipeline_rutas
         )
@@ -164,7 +164,7 @@ def main():
         ]
 
         resultados_combinados = ejecutar_consulta(
-            repositorio,
+            repository,
             "4. RECAUDACION COMBINADA",
             pipeline_combinado
         )
@@ -173,28 +173,28 @@ def main():
         print("\n5. VALIDACION DE RESULTADOS")
 
         total_modo = sum(
-            resultado["total_viajes"]
-            for resultado in resultados_modo
+            result["total_viajes"]
+            for result in resultados_modo
         )
 
         total_usuario = sum(
-            resultado["total_viajes"]
-            for resultado in resultados_usuario
+            result["total_viajes"]
+            for result in resultados_usuario
         )
 
         recaudacion_modo = sum(
-            resultado["recaudacion"]
-            for resultado in resultados_modo
+            result["recaudacion"]
+            for result in resultados_modo
         )
 
         recaudacion_usuario = sum(
-            resultado["recaudacion"]
-            for resultado in resultados_usuario
+            result["recaudacion"]
+            for result in resultados_usuario
         )
 
         tarifas_invalidas = sum(
-            resultado["tarifas_invalidas"]
-            for resultado in resultados_modo
+            result["tarifas_invalidas"]
+            for result in resultados_modo
         )
 
         tipos_esperados = {
@@ -205,8 +205,8 @@ def main():
         }
 
         tipos_encontrados = {
-            resultado["_id"]
-            for resultado in resultados_usuario
+            result["_id"]
+            for result in resultados_usuario
         }
 
         print("Viajes agrupados por modo:", total_modo)
@@ -271,7 +271,7 @@ def main():
         print("HU-11: CONSULTAS VALIDADAS")
 
     finally:
-        repositorio.close()
+        repository.close()
 
 
 if __name__ == "__main__":

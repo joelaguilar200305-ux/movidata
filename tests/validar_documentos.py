@@ -27,53 +27,53 @@ def main():
     with MongoClient(
         uri,
         serverSelectionTimeoutMS=5000
-    ) as cliente:
+    ) as client:
 
-        cliente.admin.command("ping")
-        coleccion = cliente["movidata"]["viajes"]
+        client.admin.command("ping")
+        collection = client["movidata"]["viajes"]
 
         print("=== VALIDACION MOVIDATA ===")
 
-        total = coleccion.count_documents({})
+        total = collection.count_documents({})
         print("Total documentos:", total)
 
         print("\n1. CAMPOS FALTANTES O VACIOS")
 
-        for campo in CAMPOS:
-            cantidad = coleccion.count_documents({
+        for field in CAMPOS:
+            cantidad = collection.count_documents({
                 "$or": [
-                    {campo: {"$exists": False}},
-                    {campo: None},
-                    {campo: ""}
+                    {field: {"$exists": False}},
+                    {field: None},
+                    {field: ""}
                 ]
             })
 
-            print(f"{campo}: {cantidad}")
+            print(f"{field}: {cantidad}")
 
         print("\n2. TIPOS DE DATOS")
 
-        documento = coleccion.find_one(
+        document = collection.find_one(
             {},
             {"_id": 0}
         )
 
-        if documento:
-            for campo in CAMPOS:
-                valor = documento.get(campo)
+        if document:
+            for field in CAMPOS:
+                value = document.get(field)
                 print(
-                    campo,
-                    type(valor).__name__,
-                    repr(valor)
+                    field,
+                    type(value).__name__,
+                    repr(value)
                 )
 
         print("\n3. DOCUMENTOS DE EJEMPLO")
 
-        for documento in coleccion.find(
+        for document in collection.find(
             {},
             {"_id": 0, "trip_id": 1,
              "district": 1, "transport_mode": 1}
         ).limit(3):
-            print(documento)
+            print(document)
 
         print("\nVALIDACION FINALIZADA")
 

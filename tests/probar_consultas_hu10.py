@@ -4,7 +4,7 @@ from repositories.mongo_trip_repository import MongoTripRepository
 
 def main():
 
-    repositorio = MongoTripRepository()
+    repository = MongoTripRepository()
 
     try:
         print("=== FASE 3: CONSULTAS HU-10 ===")
@@ -26,10 +26,10 @@ def main():
 
         print("\nTOP 10 RUTAS MAS TRANSITADAS")
 
-        rutas = repositorio.aggregate(pipeline_rutas)
+        rutas = repository.aggregate(pipeline_rutas)
 
-        for ruta in rutas:
-            print(ruta)
+        for route in rutas:
+            print(route)
 
         # 2. ORIGENES CON MAYOR CANTIDAD DE VIAJES
         pipeline_origenes = [
@@ -48,7 +48,7 @@ def main():
 
         print("\nTOP 10 ORIGENES MAS UTILIZADOS")
 
-        origenes = repositorio.aggregate(pipeline_origenes)
+        origenes = repository.aggregate(pipeline_origenes)
 
         for origen in origenes:
             print(origen)
@@ -59,7 +59,7 @@ def main():
         print("\nHU-10: CONSULTAS VALIDADAS")
 
     finally:
-        repositorio.close()
+        repository.close()
 
 
 if __name__ == "__main__":

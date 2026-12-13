@@ -7,29 +7,29 @@ y al archivo logs/movidata.log.
 import logging
 from pathlib import Path
 
-CARPETA_LOGS = Path("logs")
-ARCHIVO_LOG = CARPETA_LOGS / "movidata.log"
-FORMATO = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
+LOGS_FOLDER = Path("logs")
+LOG_FILE = LOGS_FOLDER / "movidata.log"
+LOG_FORMAT = "%(asctime)s | %(levelname)s | %(name)s | %(message)s"
 
 
-def get_logger(nombre: str, nivel: int = logging.INFO) -> logging.Logger:
+def get_logger(name: str, level: int = logging.INFO) -> logging.Logger:
     """Devuelve un logger configurado con salida a consola y a archivo."""
-    CARPETA_LOGS.mkdir(exist_ok=True)
+    LOGS_FOLDER.mkdir(exist_ok=True)
 
-    logger = logging.getLogger(nombre)
-    logger.setLevel(nivel)
+    logger = logging.getLogger(name)
+    logger.setLevel(level)
 
     # Evita duplicar mensajes si se llama varias veces con el mismo nombre
     if not logger.handlers:
-        formato = logging.Formatter(FORMATO)
+        format_string = logging.Formatter(LOG_FORMAT)
 
-        consola = logging.StreamHandler()
-        consola.setFormatter(formato)
+        console_handler = logging.StreamHandler()
+        console_handler.setFormatter(format_string)
 
-        archivo = logging.FileHandler(ARCHIVO_LOG, encoding="utf-8")
-        archivo.setFormatter(formato)
+        file = logging.FileHandler(LOG_FILE, encoding="utf-8")
+        file.setFormatter(format_string)
 
-        logger.addHandler(consola)
-        logger.addHandler(archivo)
+        logger.addHandler(console_handler)
+        logger.addHandler(file)
 
     return logger

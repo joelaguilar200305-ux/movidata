@@ -4,22 +4,22 @@ from repositories.mongo_trip_repository import 	MongoTripRepository
 
 
 def main():
-    repositorio = None
+    repository = None
 
     try:
-        repositorio = 	MongoTripRepository()
+        repository = 	MongoTripRepository()
 
         print("=== CONSULTAS AVANZADAS MOVIDATA ===")
 
         # 1. FILTRO POR DISTRITO
         print("\n1. Viajes en San Miguelito")
 
-        viajes = repositorio.find_by_filter(
+        trips = repository.find_by_filter(
             {"district": "San Miguelito"},
-            limite=5
+            limit=5
         )
 
-        for viaje in viajes:
+        for viaje in trips:
             print(
                 viaje.trip_id,
                 viaje.transport_mode
@@ -28,7 +28,7 @@ def main():
         # 2. FILTRO POR TRANSPORTE
         print("\n2. Total de viajes en Metrobus")
 
-        total = repositorio.count_documents(
+        total = repository.count_documents(
             {"transport_mode": "Metrobus"}
         )
 
@@ -37,9 +37,9 @@ def main():
         # 3. FILTRO POR RUTA
         print("\n3. Viajes de la ruta Tumba Muerto")
 
-        viajes_ruta = repositorio.find_by_filter(
+        viajes_ruta = repository.find_by_filter(
             {"route_line": "Tumba Muerto"},
-            limite=5
+            limit=5
         )
 
         for viaje in viajes_ruta:
@@ -62,12 +62,12 @@ def main():
             {"$limit": 5}
         ]
 
-        resultados = repositorio.aggregate(
+        results = repository.aggregate(
             pipeline_distritos
         )
 
-        for resultado in resultados:
-            print(resultado)
+        for result in results:
+            print(result)
 
         # 5. AGREGACION POR HORA
         print("\n5. Distribucion de viajes por hora")
@@ -90,12 +90,12 @@ def main():
             }
         ]
 
-        resultados = repositorio.aggregate(
+        results = repository.aggregate(
             pipeline_horas
         )
 
-        for resultado in resultados:
-            print(resultado)
+        for result in results:
+            print(result)
 
         print("\nCONSULTAS FINALIZADAS")
 
@@ -108,8 +108,8 @@ def main():
         raise
 
     finally:
-        if repositorio is not None:
-            repositorio.close()
+        if repository is not None:
+            repository.close()
 
 
 if __name__ == "__main__":

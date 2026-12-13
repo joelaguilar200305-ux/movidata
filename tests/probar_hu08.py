@@ -7,13 +7,13 @@ from repositories.mongo_trip_repository import MongoTripRepository
 
 def main():
 
-    repositorio = MongoTripRepository()
+    repository = MongoTripRepository()
 
     try:
         print("=== PRUEBAS HU-08 MOVIDATA ===")
 
         # Obtener datos reales como referencia
-        muestra = repositorio.coleccion.find_one(
+        sample = repository.collection.find_one(
             {},
             {
                 "_id": 0,
@@ -25,71 +25,71 @@ def main():
             max_time_ms=15000
         )
 
-        if muestra is None:
+        if sample is None:
             raise ValueError("No hay viajes para probar")
 
-        modo = muestra["transport_mode"]
-        ruta = muestra["route_line"]
-        fecha = str(muestra["boarding_datetime"])[:10]
-        hora = int(muestra["hour"])
+        mode = sample["transport_mode"]
+        route = sample["route_line"]
+        trip_date = str(sample["boarding_datetime"])[:10]
+        hour = int(sample["hour"])
 
         pruebas = [
-            ("Modo", {"modo": modo}),
-            ("Ruta", {"ruta": ruta}),
-            ("Fecha", {"fecha": fecha}),
-            ("Hora", {"hora": hora}),
+            ("Modo", {"modo": mode}),
+            ("Ruta", {"ruta": route}),
+            ("Fecha", {"fecha": trip_date}),
+            ("Hora", {"hora": hour}),
             (
                 "Combinados",
                 {
-                    "modo": modo,
-                    "ruta": ruta,
-                    "fecha": fecha,
-                    "hora": hora
+                    "modo": mode,
+                    "ruta": route,
+                    "fecha": trip_date,
+                    "hora": hour
                 }
             )
         ]
 
-        for nombre, parametros in pruebas:
+        for name, parametros in pruebas:
 
             inicio = perf_counter()
 
-            viajes = repositorio.filter_trips(
+            trips = repository.filter_trips(
                 **parametros,
-                limite=5
+                limit=5
             )
 
             tiempo = (perf_counter() - inicio) * 1000
 
-            assert 1 <= len(viajes) <= 5
+            assert 1 <= len(trips) <= 5
 
-            for viaje in viajes:
+            for viaje in trips:
 
                 assert isinstance(viaje, Trip)
 
                 if "modo" in parametros:
-                    assert viaje.transport_mode == modo
+                    assert viaje.transport_mode == mode
 
                 if "ruta" in parametros:
-                    assert viaje.route_line == ruta
+                    assert viaje.route_line == route
 
                 if "fecha" in parametros:
                     assert (
                         viaje.boarding_datetime.date().isoformat()
-                        == fecha
+                        == trip_date
                     )
 
                 if "hora" in parametros:
-                    assert viaje.hour == hora
+                    assert viaje.hour == hour
 
-            print("\nFiltro:", nombre)
-            print("Viajes encontrados:", len(viajes))
+            print("\nFiltro:", name)
+            print("Viajes encontrados:", len(trips))
             print("Tiempo (ms):", round(tiempo, 2))
             print("VALIDADO CORRECTAMENTE")
 
         print("\nHU-08: FILTROS VALIDADOS")
 
     finally:
-        repositorio.close()
+        repository.close()
 
 
 if __name__ == "__main__":

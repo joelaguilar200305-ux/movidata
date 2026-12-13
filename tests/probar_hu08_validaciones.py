@@ -9,7 +9,7 @@ def main():
     print("=== VALIDACIONES HU-08 MOVIDATA ===")
 
     # Repository simulado sin conexion a Atlas
-    repositorio = object.__new__(MongoTripRepository)
+    repository = object.__new__(MongoTripRepository)
 
     casos_invalidos = [
         {},
@@ -26,11 +26,11 @@ def main():
     for parametros in casos_invalidos:
 
         with patch.object(
-            repositorio, "find_by_filter"
+            repository, "find_by_filter"
         ) as buscar:
 
             try:
-                repositorio.filter_trips(**parametros)
+                repository.filter_trips(**parametros)
 
             except ValueError:
                 print("RECHAZADO CORRECTAMENTE:", parametros)
@@ -45,17 +45,17 @@ def main():
     print("\n=== FILTROS COMBINADOS ===")
 
     with patch.object(
-        repositorio,
+        repository,
         "find_by_filter",
         return_value=[]
     ) as buscar:
 
-        repositorio.filter_trips(
-            modo="Metrobus",
-            ruta="Ruta de prueba",
-            fecha="2026-11-15",
-            hora=13,
-            limite=5
+        repository.filter_trips(
+            mode="Metrobus",
+            route="Ruta de prueba",
+            trip_date="2026-11-15",
+            hour=13,
+            limit=5
         )
 
         buscar.assert_called_once_with(
@@ -67,7 +67,7 @@ def main():
                 },
                 "hour": "13"
             },
-            limite=5
+            limit=5
         )
 
     print("COMBINACION DE FILTROS CORRECTA")

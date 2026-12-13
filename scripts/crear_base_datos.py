@@ -6,10 +6,10 @@ from pymongo import MongoClient
 from pymongo.errors import PyMongoError
 
 # PASO 1: Localizar el archivo .env
-ruta_env = Path(__file__).resolve().parent.parent / ".env"
+env_path = Path(__file__).resolve().parent.parent / ".env"
 
 # PASO 2: Cargar las variables del archivo .env
-load_dotenv(dotenv_path=ruta_env)
+load_dotenv(dotenv_path=env_path)
 
 # PASO 3: Obtener la cadena de conexion
 uri = os.getenv("MONGODB_URI")
@@ -18,21 +18,21 @@ if not uri:
     print("ERROR: Falta configurar MONGODB_URI en .env")
 
 else:
-    cliente = None
+    client = None
 
     try:
         # PASO 4: Conectar con MongoDB Atlas
-        cliente = MongoClient(
+        client = MongoClient(
             uri,
             serverSelectionTimeoutMS=5000
         )
 
         # PASO 5: Verificar la conexion
-        cliente.admin.command("ping")
+        client.admin.command("ping")
         print("Conexion exitosa con MongoDB Atlas")
 
         # PASO 6: Seleccionar la base de datos
-        db = cliente["movidata"]
+        db = client["movidata"]
 
         # PASO 7: Crear la coleccion si no existe
         if "viajes" not in db.list_collection_names():
@@ -50,5 +50,5 @@ else:
         print("Detalle:", error)
 
     finally:
-        if cliente is not None:
-            cliente.close()
+        if client is not None:
+            client.close()
